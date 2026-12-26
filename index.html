@@ -26,16 +26,16 @@ button{border:0;border-radius:10px;padding:12px 14px;font-size:15px;font-weight:
 .panel{background:var(--card);border-radius:14px;padding:14px;margin:12px 0;border:1px solid #515b63}
 input,textarea,select{width:100%;background:#3b4249;border:1px solid #69737b;color:#fff;border-radius:10px;padding:13px;margin:6px 0 12px;font:inherit}
 label{font-size:14px;color:#e0e5e8}.muted{color:var(--muted);font-size:13px}
-.search{font-size:16px;padding:14px 16px}
-.filters{display:flex;gap:0;align-items:center;margin:8px 0 12px;flex-wrap:wrap}
-.filters button{border-radius:0;background:var(--card);border:1px solid var(--line);font-size:15px;padding:10px 13px}
+.search{font-size:15px;padding:11px 14px;margin:0 0 8px;border-radius:12px}
+.filters{display:flex;gap:0;align-items:center;margin:4px 0 12px;flex-wrap:nowrap}
+.filters button{border-radius:0;background:var(--card);border:1px solid var(--line);font-size:14px;padding:8px 11px}
 .filters button:first-child{border-radius:10px 0 0 10px}.filters button:nth-child(3){border-radius:0 10px 10px 0}
 .filters button.selected{background:#159dd5;color:white}
 .filters .sort{margin-left:auto;border-radius:10px}
-.addline{padding:16px 6px;color:#54b6e2;font-size:20px;border-bottom:1px solid #657078;cursor:pointer}
-.customer{display:flex;align-items:center;gap:10px;padding:11px 7px;border-bottom:2px solid #343b41;background:var(--card);min-height:64px}
-.avatar{width:42px;height:42px;border-radius:50%;background:#159bd5;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
-.cname{font-size:15px;flex:1;overflow-wrap:anywhere}.amount{font-size:14px;font-weight:bold;white-space:nowrap}
+.addline{padding:12px 6px;color:#54b6e2;font-size:17px;border-bottom:1px solid #657078;cursor:pointer}
+.customer{display:flex;align-items:center;gap:10px;padding:7px 7px;border-bottom:1px solid #343b41;background:var(--card);min-height:57px}
+.avatar{width:34px;height:34px;border-radius:50%;background:#159bd5;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.cname{font-size:14px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cname .muted{display:none}.amount{font-size:13px;font-weight:bold;white-space:nowrap}
 .customer .pink,.pink{color:var(--pink)}.green{color:var(--green)}
 .bottom{position:fixed;bottom:0;left:0;right:0;height:calc(78px + env(safe-area-inset-bottom));background:#4b535c;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:9999;border-top:1px solid #69727a;padding:0 0 env(safe-area-inset-bottom);isolation:isolate;touch-action:manipulation;pointer-events:auto}
 .navbtn{position:relative;z-index:1;min-width:0;width:100%;height:100%;background:transparent;color:#e0e5e8;border-radius:0;padding:6px 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:manipulation;pointer-events:auto;-webkit-tap-highlight-color:transparent}
@@ -50,7 +50,7 @@ label{font-size:14px;color:#e0e5e8}.muted{color:var(--muted);font-size:13px}
 .detail-total{display:grid;grid-template-columns:1fr 1fr;gap:8px}.detail-total .tile:last-child{grid-column:1/-1}
 .hidden{display:none!important}.back{margin-bottom:12px}
 .notice{background:#554b31;border:1px solid #8a7543;color:#f4e6bb;padding:11px;border-radius:10px;font-size:13px;margin-top:12px}
-footer{text-align:center;color:#adb5bb;padding:18px;font-size:12px}
+#balanceStickyFooter{display:none;position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom));height:42px;background:var(--blue);z-index:9998;align-items:center;justify-content:flex-end;padding:0 14px;font-size:13px;box-shadow:0 -1px 3px #0002}#balanceStickyFooter strong{font-size:17px;margin-left:8px}body.show-balances #balanceStickyFooter{display:flex}body.show-balances{padding-bottom:calc(126px + env(safe-area-inset-bottom))}#balances>h2,#cari>h2{display:none}#balances .balancebox{display:none}#balanceList .customer:first-child{border-top:1px solid #343b41}#balances .addline{margin:0 -12px;padding-left:18px}#balances .search{margin-top:4px}#balances .filters .sort{margin-left:auto}footer{text-align:center;color:#adb5bb;padding:18px;font-size:12px}
 body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#65727c;color:var(--white)}body.light input,body.light textarea,body.light select{background:#fff;color:#26323a;border-color:#cbd3da}body.light .bottom{background:#dce4ea}body.light .navbtn{color:#34434e}body.light .navbtn.active{background:#c5d3dd;color:#15232c}body.light .customer{border-bottom-color:#eef2f5}body.light .entry{border-bottom-color:#eef2f5}
 @media(max-width:370px){.statline{font-size:12px}.amount{font-size:13px}.cname{font-size:14px}.navbtn{font-size:10px}.navbtn .ico{font-size:18px}}
 #authGate{position:fixed;inset:0;z-index:20000;background:#20272ddd;display:flex;align-items:center;justify-content:center;padding:18px}
@@ -135,10 +135,16 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 </section>
 <section id="settings" class="page">
 <div class="panel"><h3>☁ Bulut Hesabı</h3><p class="muted" id="accountInfo">Supabase bağlantısı</p><button class="btn-gray" onclick="logoutCloud()">Oturumu Kapat</button></div>
+<div class="panel" id="subscriptionPanel">
+<h3 style="margin:0 0 8px;color:#fff">⭐ Borç Defterim Üyeliği</h3>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><strong style="font-size:23px;color:#78cda7">15 gün ücretsiz</strong><div class="muted">Deneme sonrası yıllık 1.000 TL</div></div><span style="background:#168453;padding:6px 9px;border-radius:8px;font-size:12px">Yıllık Plan</span></div>
+<p class="muted" style="line-height:1.5">Ücretsiz deneme ve yıllık abonelik Google Play üzerinden yönetilecektir. Deneme bitiminde ücret alınacağı ve yenileme koşulları ödeme öncesinde Google Play tarafından gösterilir.</p>
+<button class="btn-blue" style="width:100%" onclick="startPlaySubscription()">Google Play üyeliğini başlat</button>
+<div id="subscriptionStatus" class="muted" style="margin-top:9px">Google Play sürümü yayınlandığında üyelik işlemi burada etkinleşir.</div>
+</div>
 <h2 style="color:#54b6e2;font-weight:500">İşlemler</h2>
 <div class="panel">
 <button class="btn-gray" style="width:100%;margin:4px 0" onclick="showPage('backup')">📱 Cihaz Yedeği</button>
-<button class="btn-gray" style="width:100%;margin:4px 0" onclick="showPage('membership')">⭐ Üyelik Planı</button>
 <button class="btn-gray" style="width:100%;margin:4px 0" onclick="alert('Yedeği indirip Google Drive uygulamasından Borç Defterim klasörüne yükleyebilirsin. Otomatik Drive bağlantısı henüz kurulmadı.')">🔺 Google Drive</button>
 <button class="btn-gray" style="width:100%;margin:4px 0" onclick="pinSetup()">🔐 Giriş Kodu / PIN</button>
 <button class="btn-gray" style="width:100%;margin:4px 0" onclick="themeToggle()">🎨 Görünüm Modu</button>
@@ -146,19 +152,6 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 <button class="btn-gray" style="width:100%;margin:4px 0" onclick="alert('Hatırlatıcı özelliği sonraki sürümde etkinleştirilecek.')">🔔 Hatırlatıcı</button>
 <button class="btn-gray" style="width:100%;margin:4px 0" onclick="support()">❔ Yardım / Destek</button>
 <button class="btn-gray" style="width:100%;margin:4px 0" onclick="alert('Borç Defterim · Cari ve tahsilat takip uygulaması')">ⓘ Hakkımızda</button>
-</div>
-</section>
-<section id="membership" class="page">
-<button class="btn-gray back" onclick="showPage('settings')">← Geri</button>
-<h2 style="color:#54b6e2;font-weight:500">Üyelik Planı</h2>
-<div class="panel" style="text-align:center">
-<div style="font-size:38px;margin:8px">⭐</div>
-<h2 style="margin:6px 0">Borç Defterim Premium</h2>
-<div style="font-size:30px;font-weight:bold;color:#78cda7">1.000 TL / yıl</div>
-<p>İlk 15 gün ücretsiz deneme</p>
-<div class="notice" style="text-align:left">Plan: Kayıt sonrası 15 günlük ücretsiz deneme. Deneme sonunda kullanıcı açıkça bilgilendirilerek yıllık 1.000 TL abonelik sunulacak. Abonelik ve ödeme Google Play üzerinden yönetilecek.</div>
-<p class="muted" style="text-align:left">Google Play ödeme bağlantısı henüz etkinleştirilmedi. Bu ekran yalnızca üyelik planını gösterir; deneme süresini başlatmaz ve ödeme almaz.</p>
-<button class="btn-gray" style="width:100%" disabled>Google Play aboneliği, yayın öncesi etkinleştirilecek</button>
 </div>
 </section>
 <section id="backup" class="page">
@@ -199,10 +192,44 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 <button class="btn-gray back" onclick="showPage('dashboard')">← Geri</button><div class="panel"><h2>Hareket Ekle</h2><label>Müşteri</label><select id="moveCustomer"></select><div class="row"><button class="btn-blue" onclick="quickPurchase()">Borç Ekle</button><button class="btn-green" onclick="quickPayment()">Ödeme Al</button></div></div>
 </section>
 </main>
+<div id="balanceStickyFooter">Bakiye <strong id="balanceFooterSticky">₺0,00</strong> Borç</div>
 <nav class="bottom">
 <button type="button" class="navbtn active" data-page="cari" onclick="showPage('cari')"><span class="ico">👥</span>Cari Liste</button>
-<bu
- function loadDB(){try{let x=JSON.parse(localStorage.getItem(KEY)||'{"customers":[]}');if(!Array.isArray(x.customers))x={customers:[]};return x}catch(e){return {customers:[],groups:[]}}}
+<button type="button" class="navbtn" data-page="balances" onclick="showPage('balances')"><span class="ico">▤</span>Bakiyeler</button>
+<button type="button" class="navbtn" data-page="movements" onclick="showPage('movements')"><span class="ico">☷</span>Hareketler</button>
+<button type="button" class="navbtn" data-page="reports" onclick="showPage('reports')"><span class="ico">◔</span>Raporlar</button>
+<button type="button" class="navbtn" data-page="groups" onclick="showPage('groups')"><span class="ico">▤</span>Gruplar</button>
+</nav>
+<script>
+// Supabase kutuphanesini iki CDN adresinden sirayla yukle.
+window.__supabaseReady = new Promise((resolve, reject) => {
+const urls = [
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
+'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
+];
+let index = 0;
+const loadNext = () => {
+if (index >= urls.length) { reject(new Error('Supabase kutuphanesi yuklenemedi. Internet veya CDN erisimini kontrol et.')); return; }
+const script = document.createElement('script');
+script.src = urls[index++];
+script.onload = () => {
+if (window.supabase && window.supabase.createClient) resolve();
+else loadNext();
+};
+script.onerror = loadNext;
+document.head.appendChild(script);
+};
+loadNext();
+});
+</script>
+<script>
+const SUPABASE_URL="https://zecvfcoxultelzkwsnfb.supabase.co";
+const SUPABASE_KEY="sb_publishable_0i4dpbxpUkKjC02tHK5Grg_4IBwlfnt";
+let cloudClient=null,cloudUser=null,cloudTimer=null,cloudBusy=false;
+const KEY='borc_defterim_v1';
+let db=loadDB(),currentId=null,editingId=null,cariFilter='all',balanceFilter='all',moveFilter='all',sortMode='debt';
+if(!Array.isArray(db.groups))db.groups=[];
+function loadDB(){try{let x=JSON.parse(localStorage.getItem(KEY)||'{"customers":[]}');if(!Array.isArray(x.customers))x={customers:[]};return x}catch(e){return {customers:[],groups:[]}}}
 function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));refreshAll();scheduleCloudSave()}
 function cloudMessage(t){let e=document.getElementById('cloudState');if(e)e.textContent=t}
 function mergeData(local,remote){let byId=new Map();(remote.customers||[]).forEach(c=>byId.set(String(c.id),c));(local.customers||[]).forEach(c=>byId.set(String(c.id),c));let groups=[...new Set([...(remote.groups||[]),...(local.groups||[])])];return {customers:[...byId.values()],groups}}
@@ -264,7 +291,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function itemTotal(t){return (t.items||[]).reduce((a,i)=>a+(+i.qty||0)*(+i.price||0),0)}
 function totals(c){let given=0,paid=0;(c.transactions||[]).forEach(t=>{if(t.type==='purchase')given+=itemTotal(t);if(t.type==='payment')paid+=+t.amount||0});return {given,paid,remaining:given-paid}}
 function allTransactions(){let a=[];db.customers.forEach(c=>(c.transactions||[]).forEach(t=>a.push({...t,customerId:c.id,customerName:c.name})));return a.sort((x,y)=>(y.date||'').localeCompare(x.date||''))}
-function showPage(id){const el=document.getElementById(id);if(!el)return;document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const titles={dashboard:'Borç Defterim',cari:'Cari Liste',balances:'Bakiye Listesi',movements:'Hareketler',reports:'Raporlar',groups:'Gruplar',settings:'İşlemler',membership:'Üyelik Planı',backup:'Yedekleme',detail:'Cari Detay',customerForm:'Yeni Cari',purchaseForm:'Borç Ekle',paymentForm:'Ödeme Al',quickMove:'Hareket Ekle'};document.getElementById('topTitle').textContent=titles[id]||'Borç Defterim';if(id==='detail')renderDetail();refreshAll();window.scrollTo({top:0,behavior:'instant'});}
+function showPage(id){const el=document.getElementById(id);if(!el)return;document.body.classList.toggle('show-balances',id==='balances');document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const titles={dashboard:'Borç Defterim',cari:'Cari Liste',balances:'Bakiye Listesi',movements:'Hareketler',reports:'Raporlar',groups:'Gruplar',settings:'İşlemler',backup:'Yedekleme',detail:'Cari Detay',customerForm:'Yeni Cari',purchaseForm:'Borç Ekle',paymentForm:'Ödeme Al',quickMove:'Hareket Ekle'};document.getElementById('topTitle').textContent=titles[id]||'Borç Defterim';if(id==='detail')renderDetail();refreshAll();window.scrollTo({top:0,behavior:'instant'});}
 function setCariFilter(v){cariFilter=v;renderCari()}
 function setBalanceFilter(v){balanceFilter=v;renderBalances()}
 function setMoveFilter(v){moveFilter=v;renderMovements()}
@@ -273,7 +300,7 @@ function filterButtons(prefix,v,values){values.forEach(x=>{let b=document.getEle
 function filteredCustomers(q,filter){let a=db.customers.filter(c=>(c.name||'').toLocaleLowerCase('tr-TR').includes(q)||(c.phone||'').includes(q));if(filter==='debt')a=a.filter(c=>totals(c).remaining>0);if(filter==='credit')a=a.filter(c=>totals(c).remaining<0);if(sortMode==='debt')a.sort((x,y)=>totals(y).remaining-totals(x).remaining);else if(sortMode==='low')a.sort((x,y)=>totals(x).remaining-totals(y).remaining);else a.sort((x,y)=>(x.name||'').localeCompare(y.name||'','tr'));return a}
 function customerRows(list){return list.map(c=>{let t=totals(c),amt=t.remaining;return `<div class="customer" onclick="openDetail('${c.id}')"><div class="avatar">${esc((c.name||'?').slice(0,1).toLocaleUpperCase('tr'))}</div><div class="cname">${esc(c.name)}<div class="muted">${esc(c.phone||'')}</div></div><div class="amount ${amt<0?'green':amt>0?'pink':''}">${money(Math.abs(amt))}${amt<0?' Alacak':amt>0?'':''}</div></div>`}).join('')||'<p class="muted">Kayıt bulunamadı.</p>'}
 function renderCari(){let q=(document.getElementById('cariSearch')?.value||'').toLocaleLowerCase('tr-TR');document.getElementById('cariList').innerHTML=customerRows(filteredCustomers(q,cariFilter));document.getElementById('cariSort').textContent='Sırala: '+({debt:'En yüksek borç',low:'En düşük bakiye',name:'İsim'}[sortMode]);filterButtons('cf',cariFilter,['all','debt','credit'])}
-function renderBalances(){let q=(document.getElementById('balSearch')?.value||'').toLocaleLowerCase('tr-TR');document.getElementById('balanceList').innerHTML=customerRows(filteredCustomers(q,balanceFilter));let x=db.customers.reduce((a,c)=>a+totals(c).remaining,0);document.getElementById('balanceFooter').textContent=money(x);filterButtons('bf',balanceFilter,['all','debt','credit'])}
+function renderBalances(){let q=(document.getElementById('balSearch')?.value||'').toLocaleLowerCase('tr-TR');document.getElementById('balanceList').innerHTML=customerRows(filteredCustomers(q,balanceFilter));let x=db.customers.reduce((a,c)=>a+totals(c).remaining,0);document.getElementById('balanceFooter').textContent=money(x);document.getElementById('balanceFooterSticky').textContent=money(Math.abs(x))+(x<0?' Alacak':' Borç');filterButtons('bf',balanceFilter,['all','debt','credit'])}
 function renderRecent(){let a=allTransactions().slice(0,6);document.getElementById('recentList').innerHTML=a.map(t=>`<div class="entry"><div class="entryhead"><span>${esc(t.customerName)}</span><b class="${t.type==='payment'?'green':'pink'}">${t.type==='payment'?'-':''}${money(t.type==='payment'?t.amount:itemTotal(t))}</b></div><p>${t.type==='payment'?'Nakit / Ödeme':'Borç / Alışveriş'} · ${esc(t.date||'')}</p></div>`).join('')||'<p class="muted">Henüz hareket yok.</p>'}
 function renderMovements(){let q=(document.getElementById('moveSearch')?.value||'').toLocaleLowerCase('tr-TR');let a=allTransactions().filter(t=>(t.customerName||'').toLocaleLowerCase('tr-TR').includes(q));if(moveFilter!=='all')a=a.filter(t=>t.type===moveFilter);document.getElementById('movementList').innerHTML=a.map(t=>`<div class="entry"><div class="entryhead"><span>${esc(t.customerName)}</span><b class="${t.type==='payment'?'green':'pink'}">${t.type==='payment'?'-':''}${money(t.type==='payment'?t.amount:itemTotal(t))}</b></div><p>${t.type==='payment'?'Ödeme':'Borç / Alışveriş'} · ${esc(t.date||'')}</p>${t.type==='purchase'?(t.items||[]).map(i=>`<p>${esc(i.name)} · ${i.qty} × ${money(i.price)}</p>`).join(''):''}</div>`).join('')||'<p class="muted">Hareket bulunamadı.</p>';filterButtons('mf',moveFilter,['all','purchase','payment'])}
 function renderReports(){let given=0,paid=0,m=allTransactions();db.customers.forEach(c=>{let t=totals(c);given+=t.given;paid+=t.paid});document.getElementById('reportDebt').textContent=money(given);document.getElementById('reportPaid').textContent=money(paid);document.getElementById('reportBalance').textContent=money(given-paid);document.getElementById('reportCount').textContent=db.customers.length;document.getElementById('reportMoves').textContent=m.length;document.getElementById('reportDebtBar').textContent='Borç: '+money(given);document.getElementById('reportPaidBar').textContent='Tahsilat: '+money(paid)}
@@ -287,17 +314,4 @@ function saveCustomer(){let n=document.getElementById('customerName').value.trim
 function getCustomer(){return db.customers.find(c=>c.id===currentId)}
 function openDetail(id){currentId=id;showPage('detail')}
 function renderDetail(){let c=getCustomer();if(!c)return;let t=totals(c);document.getElementById('detailName').textContent=c.name;document.getElementById('detailPhone').textContent=c.phone||'Telefon yok';document.getElementById('dGiven').textContent=money(t.given);document.getElementById('dPaid').textContent=money(t.paid);document.getElementById('dRemain').textContent=money(t.remaining);populateSelects();let a=[...(c.transactions||[])].sort((x,y)=>(y.date||'').localeCompare(x.date||''));document.getElementById('history').innerHTML=a.map(x=>x.type==='purchase'?`<div class="entry"><div class="entryhead"><b>Alışveriş</b><b class="pink">${money(itemTotal(x))}</b></div><p>${esc(x.date)}${x.note?' · '+esc(x.note):''}</p>${(x.items||[]).map(i=>`<p>${esc(i.name)} · ${i.qty} × ${money(i.price)} = ${money(i.qty*i.price)}</p>`).join('')}</div>`:`<div class="entry"><div class="entryhead"><b>Ödeme</b><b class="green">-${money(x.amount)}</b></div><p>${esc(x.date)} ${esc(x.note||'')}</p></div>`).join('')||'<p class="muted">Henüz hareket yok.</p>'}
-function editCustomer(){let c=getCustomer();editingId=c.id;document.getElementById('customerFormTitle').textContent='Cari Düzenle';document.getElementById('customerName').value=c.name;document.getElementById('customerPhone').value=c.phone||'';populateSelects();document.getElementById('customerGroup').value=c.group||'';showPage('customerForm')}
-function changeCustomerGroup(v){let c=getCustomer();if(c){c.group=v;saveDB()}}
-function deleteCustomer(){if(!confirm('Bu cariyi ve tüm hareketlerini silmek istiyor musunuz?'))return;db.customers=db.customers.filter(c=>c.id!==currentId);currentId=null;saveDB();showPage('cari')}
-function openPurchase(){document.getElementById('purchaseDate').value=today();document.getElementById('purchaseNote').value='';document.getElementById('items').innerHTML='';addItem();showPage('purchaseForm')}
-function addItem(){let d=document.createElement('div');d.className='itemrow';d.innerHTML='<input class="iname" placeholder="Ürün adı"><input class="iqty" type="number" min="1" value="1"><input class="iprice" type="number" min="0" step=".01" placeholder="Fiyat"><button class="btn-pink" onclick="this.parentElement.remove()">×</button>';document.getElementById('items').appendChild(d)}
-function savePurchase(){let items=[];for(let r of document.querySelectorAll('#items .itemrow')){let name=r.querySelector('.iname').value.trim(),qty=+r.querySelector('.iqty').value,price=+r.querySelector('.iprice').value;if(!name||qty<=0||price<0||!Number.isFinite(price)){alert('Ürün, adet ve fiyatı kontrol edin.');return}items.push({name,qty,price})}if(!items.length){alert('En az bir ürün ekleyin.');return}getCustomer().transactions.push({type:'purchase',date:document.getElementById('purchaseDate').value||today(),items,note:document.getElementById('purchaseNote').value.trim()});saveDB();showPage('detail')}
-function openPayment(){document.getElementById('paymentDate').value=today();document.getElementById('paymentAmount').value='';document.getElementById('paymentNote').value='';showPage('paymentForm')}
-function savePayment(){let a=+document.getElementById('paymentAmount').value,t=totals(getCustomer());if(!Number.isFinite(a)||a<=0){alert('Geçerli tutar girin.');return}if(a>t.remaining){alert('Ödeme kalan borçtan fazla olamaz. Kalan: '+money(t.remaining));return}getCustomer().transactions.push({type:'payment',date:document.getElementById('paymentDate').value||today(),amount:a,note:document.getElementById('paymentNote').value.trim()});saveDB();showPage('detail')}
-function normalizePhone(p){let n=String(p||'').replace(/\D/g,'');if(n.startsWith('0'))n=n.slice(1);if(n.length===10&&n.startsWith('5'))n='90'+n;return n}
-function sendWhatsApp(){let c=getCustomer(),t=totals(c),phone=normalizePhone(c.phone);if(!phone){alert('Önce müşterinin telefonunu ekleyin.');return}let lines=['BORÇ HESAP DÖKÜMÜ','Müşteri: '+c.name,''];[...(c.transactions||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{if(x.type==='purchase'){lines.push('Tarih: '+x.date);(x.items||[]).forEach(i=>lines.push(i.name+' | '+i.qty+' adet x '+money(i.price)+' = '+money(i.qty*i.price)));lines.push('Alışveriş toplamı: '+money(itemTotal(x)));if(x.note)lines.push('Not: '+x.note);lines.push('')}else lines.push('Ödeme ('+x.date+'): '+money(x.amount))});lines.push('----------------','Toplam borç: '+money(t.given),'Toplam ödenen: '+money(t.paid),'KALAN: '+money(t.remaining));window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(lines.join('\n')),'_blank')}
-function support(){window.open('https://wa.me/905374218552?text='+encodeURIComponent('Merhaba, Borç Defterim uygulaması için destek almak istiyorum.'),'_blank')}
-function openTransaction(){if(!db.customers.length){alert('Önce müşteri ekleyin.');return}showPage('quickMove')}
-function quickPurchase(){currentId=document.getElementById('moveCustomer').value;openPurchase()}
-function quickPaymen
+function editCustomer(){let c=getCustomer();editingId=c.id;document.getElementById('customerFormTitle').textContent='Cari Düzenle';document.getElementById('customerName').value=c.name;document.getElementById('customerPhone').value=c.phone||'';populateSelects();document.getElementB
