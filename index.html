@@ -26,16 +26,16 @@ button{border:0;border-radius:10px;padding:12px 14px;font-size:15px;font-weight:
 .panel{background:var(--card);border-radius:14px;padding:14px;margin:12px 0;border:1px solid #515b63}
 input,textarea,select{width:100%;background:#3b4249;border:1px solid #69737b;color:#fff;border-radius:10px;padding:13px;margin:6px 0 12px;font:inherit}
 label{font-size:14px;color:#e0e5e8}.muted{color:var(--muted);font-size:13px}
-.search{font-size:15px;padding:11px 14px;margin:0 0 8px;border-radius:12px}
-.filters{display:flex;gap:0;align-items:center;margin:4px 0 12px;flex-wrap:nowrap}
-.filters button{border-radius:0;background:var(--card);border:1px solid var(--line);font-size:14px;padding:8px 11px}
+.search{font-size:16px;padding:14px 16px}
+.filters{display:flex;gap:0;align-items:center;margin:8px 0 12px;flex-wrap:wrap}
+.filters button{border-radius:0;background:var(--card);border:1px solid var(--line);font-size:15px;padding:10px 13px}
 .filters button:first-child{border-radius:10px 0 0 10px}.filters button:nth-child(3){border-radius:0 10px 10px 0}
 .filters button.selected{background:#159dd5;color:white}
 .filters .sort{margin-left:auto;border-radius:10px}
-.addline{padding:12px 6px;color:#54b6e2;font-size:17px;border-bottom:1px solid #657078;cursor:pointer}
-.customer{display:flex;align-items:center;gap:10px;padding:7px 7px;border-bottom:1px solid #343b41;background:var(--card);min-height:57px}
-.avatar{width:34px;height:34px;border-radius:50%;background:#159bd5;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
-.cname{font-size:14px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cname .muted{display:none}.amount{font-size:13px;font-weight:bold;white-space:nowrap}
+.addline{padding:16px 6px;color:#54b6e2;font-size:20px;border-bottom:1px solid #657078;cursor:pointer}
+.customer{display:flex;align-items:center;gap:10px;padding:11px 7px;border-bottom:2px solid #343b41;background:var(--card);min-height:64px}
+.avatar{width:42px;height:42px;border-radius:50%;background:#159bd5;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.cname{font-size:15px;flex:1;overflow-wrap:anywhere}.amount{font-size:14px;font-weight:bold;white-space:nowrap}
 .customer .pink,.pink{color:var(--pink)}.green{color:var(--green)}
 .bottom{position:fixed;bottom:0;left:0;right:0;height:calc(78px + env(safe-area-inset-bottom));background:#4b535c;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:9999;border-top:1px solid #69727a;padding:0 0 env(safe-area-inset-bottom);isolation:isolate;touch-action:manipulation;pointer-events:auto}
 .navbtn{position:relative;z-index:1;min-width:0;width:100%;height:100%;background:transparent;color:#e0e5e8;border-radius:0;padding:6px 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:manipulation;pointer-events:auto;-webkit-tap-highlight-color:transparent}
@@ -50,7 +50,7 @@ label{font-size:14px;color:#e0e5e8}.muted{color:var(--muted);font-size:13px}
 .detail-total{display:grid;grid-template-columns:1fr 1fr;gap:8px}.detail-total .tile:last-child{grid-column:1/-1}
 .hidden{display:none!important}.back{margin-bottom:12px}
 .notice{background:#554b31;border:1px solid #8a7543;color:#f4e6bb;padding:11px;border-radius:10px;font-size:13px;margin-top:12px}
-#balanceStickyFooter{display:none;position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom));height:42px;background:var(--blue);z-index:9998;align-items:center;justify-content:flex-end;padding:0 14px;font-size:13px;box-shadow:0 -1px 3px #0002}#balanceStickyFooter strong{font-size:17px;margin-left:8px}body.show-balances #balanceStickyFooter{display:flex}body.show-balances{padding-bottom:calc(126px + env(safe-area-inset-bottom))}#balances>h2,#cari>h2{display:none}#balances .balancebox{display:none}#balanceList .customer:first-child{border-top:1px solid #343b41}#balances .addline{margin:0 -12px;padding-left:18px}#balances .search{margin-top:4px}#balances .filters .sort{margin-left:auto}footer{text-align:center;color:#adb5bb;padding:18px;font-size:12px}
+footer{text-align:center;color:#adb5bb;padding:18px;font-size:12px}
 body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#65727c;color:var(--white)}body.light input,body.light textarea,body.light select{background:#fff;color:#26323a;border-color:#cbd3da}body.light .bottom{background:#dce4ea}body.light .navbtn{color:#34434e}body.light .navbtn.active{background:#c5d3dd;color:#15232c}body.light .customer{border-bottom-color:#eef2f5}body.light .entry{border-bottom-color:#eef2f5}
 @media(max-width:370px){.statline{font-size:12px}.amount{font-size:13px}.cname{font-size:14px}.navbtn{font-size:10px}.navbtn .ico{font-size:18px}}
 #authGate{position:fixed;inset:0;z-index:20000;background:#20272ddd;display:flex;align-items:center;justify-content:center;padding:18px}
@@ -70,7 +70,7 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 <button class="btn-green" onclick="registerCloud()">Yeni Üye Ol</button>
 <button class="btn-gray" onclick="forgotPasswordCloud()">Şifremi Unuttum</button>
 <p class="muted" style="margin:10px 0 0">İlk kez kullanıyorsan e-posta ve şifrenle üye ol. Her üyenin kayıtları kendi hesabında saklanır.</p>
-<div id="cloudState">Bağlantı kontrol ediliyor...</div>
+<div id="cloudState">Bağlantı hazırlanıyor...</div>
 </div>
 </div>
 <div id="passwordResetGate" style="display:none;position:fixed;inset:0;z-index:21000;background:#20272ddd;align-items:center;justify-content:center;padding:18px">
@@ -135,13 +135,6 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 </section>
 <section id="settings" class="page">
 <div class="panel"><h3>☁ Bulut Hesabı</h3><p class="muted" id="accountInfo">Supabase bağlantısı</p><button class="btn-gray" onclick="logoutCloud()">Oturumu Kapat</button></div>
-<div class="panel" id="subscriptionPanel">
-<h3 style="margin:0 0 8px;color:#fff">⭐ Borç Defterim Üyeliği</h3>
-<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><strong style="font-size:23px;color:#78cda7">15 gün ücretsiz</strong><div class="muted">Deneme sonrası yıllık 1.000 TL</div></div><span style="background:#168453;padding:6px 9px;border-radius:8px;font-size:12px">Yıllık Plan</span></div>
-<p class="muted" style="line-height:1.5">Ücretsiz deneme ve yıllık abonelik Google Play üzerinden yönetilecektir. Deneme bitiminde ücret alınacağı ve yenileme koşulları ödeme öncesinde Google Play tarafından gösterilir.</p>
-<button class="btn-blue" style="width:100%" onclick="startPlaySubscription()">Google Play üyeliğini başlat</button>
-<div id="subscriptionStatus" class="muted" style="margin-top:9px">Google Play sürümü yayınlandığında üyelik işlemi burada etkinleşir.</div>
-</div>
 <h2 style="color:#54b6e2;font-weight:500">İşlemler</h2>
 <div class="panel">
 <button class="btn-gray" style="width:100%;margin:4px 0" onclick="showPage('backup')">📱 Cihaz Yedeği</button>
@@ -186,72 +179,51 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 <section id="paymentForm" class="page">
 <button class="btn-gray back" onclick="showPage('detail')">← Geri</button><div class="panel"><h2>Ödeme Al</h2>
 <label>Tarih</label><input id="paymentDate" type="date"><label>Tutar (TL)</label><input id="paymentAmount" type="number" min=".01" step=".01" placeholder="Ödeme tutarı">
-<label>Not</label><textarea id="paymentNote" rows="2"></textarea><button class="btn-green" style="width:1
-                                                                  r='all',sortMode='debt';
-if(!Array.isArray(db.groups))db.groups=[];
-function loadDB(){try{let x=JSON.parse(localStorage.getItem(KEY)||'{"customers":[]}');if(!Array.isArray(x.customers))x={customers:[]};return x}catch(e){return {customers:[],groups:[]}}}
-function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));refreshAll();scheduleCloudSave()}
-function cloudMessage(t){let e=document.getElementById('cloudState');if(e)e.textContent=t}
-function mergeData(local,remote){let byId=new Map();(remote.customers||[]).forEach(c=>byId.set(String(c.id),c));(local.customers||[]).forEach(c=>byId.set(String(c.id),c));let groups=[...new Set([...(remote.groups||[]),...(local.groups||[])])];return {customers:[...byId.values()],groups}}
+<label>Not</label><textarea id="paymentNote" rows="2"></textarea><button class="btn-green" style="width:100%" onclick="savePayment()">Ödemeyi Kaydet</button></div>
+</section>
+<section id="quickMove" class="page">
+<button class="btn-gray back" onclick="showPage('dashboard')">← Geri</button><div class="panel"><h2>Hareket Ekle</h2><label>Müşteri</label><select id="moveCustomer"></select><div class="row"><button class="btn-blue" onclick="quickPurchase()">Borç Ekle</button><button class="btn-green" onclick="quickPayment()">Ödeme Al</button></div></div>
+</section>
+</main>
+<nav class="bottom">
+<button type="button" class="navbtn active" data-page="cari" onclick="showPage('cari')"><span class="ico">👥</span>Cari Liste</button>
+<button type="button" class="navbtn" data-page="balances" onclick="showPage('balances')"><span class="ico">▤</span>Bakiyeler</button>
+<button type="button" class="navbtn" data-page="movements" onclick="showPage('movements')"><span class="ico">☷</span>Hareketler</button>
+<button type="button" class="navbtn" data-page="reports" onclick="showPage('reports')"><span class="ico">◔</span>Raporlar</button>
+<button type="button" class="navbtn" data-page="groups" onclick="showPage('groups')"><span class="ico">▤</span>Gruplar</button>
+</nav>
+<script>
+// Supabase kutuphanesini iki CDN adresinden sirayla yukle.
+window.__supabaseReady = new Promise((resolve, reject) => {
+const urls = [
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
+'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
+];
+let index = 0;
+const loadNext = () => {
+if (index >= urls.length) { reject(new Error('Supabase kutuphanesi yuklenemedi. Internet veya CDN erisimini kontrol et.')); return; }
+const script = document.createElement('script');
+script.src = urls[index++];
+script.onload = () => {
+if (windo
+    c.id),c));let groups=[...new Set([...(remote.groups||[]),...(local.groups||[])])];return {customers:[...byId.values()],groups}}
 function scheduleCloudSave(){if(!cloudUser||!cloudClient)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(saveCloud,900)}
 async function saveCloud(){if(!cloudUser||!cloudClient||cloudBusy)return;cloudBusy=true;cloudMessage('Buluta kaydediliyor...');try{let {error}=await cloudClient.from('app_data').upsert({owner_id:cloudUser.id,data:db,updated_at:new Date().toISOString()},{onConflict:'owner_id'});if(error)throw error;cloudMessage('☁ Buluta kaydedildi');}catch(e){cloudMessage('Bulut kaydı başarısız: '+(e.message||e));}finally{cloudBusy=false}}
 const ADMIN_UID='2f57903e-0b02-4314-86fd-acd30aacf7aa';
-async function loginCloud(){
- const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
- if(!email||!password){cloudMessage('E-posta ve şifreni gir.');return}
- if(!cloudClient){cloudMessage('Bulut bağlantısı henüz hazır değil. İnternet bağlantını kontrol edip sayfayı yenile.');return}
- cloudMessage('Giriş yapılıyor...');
- try{const {data,error}=await cloudClient.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user)throw new Error('Kullanıcı bilgisi alınamadı.');await activateCloud(data.user)}catch(e){cloudMessage('Giriş yapılamadı: '+(e.message||'Beklenmeyen hata'))}
-}
-async function registerCloud(){
- const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
- if(!email||!password){cloudMessage('Üye olmak için e-posta ve şifreni gir.');return}
- if(password.length<6){cloudMessage('Şifre en az 6 karakter olmalı.');return}
- if(!cloudClient){cloudMessage('Bulut bağlantısı henüz hazır değil. İnternet bağlantını kontrol edip sayfayı yenile.');return}
- cloudMessage('Üyelik oluşturuluyor...');
- try{const {data,error}=await cloudClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(error)throw error;if(data.session&&data.user){await activateCloud(data.user)}else{cloudMessage('Üyelik oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, ardından giriş yap. Spam klasörünü de kontrol et.')}}catch(e){cloudMessage('Üyelik oluşturulamadı: '+(e.message||'Beklenmeyen hata'))}
-}
-async function forgotPasswordCloud(){
- const email=document.getElementById('authEmail').value.trim();
- if(!email){cloudMessage('Şifre yenilemek için önce e-posta adresini yaz.');document.getElementById('authEmail').focus();return}
- if(!cloudClient){cloudMessage('Bulut bağlantısı henüz hazır değil. Biraz sonra tekrar dene.');return}
- cloudMessage('Şifre yenileme e-postası gönderiliyor...');
- try{const redirectTo=window.location.origin+window.location.pathname;const {error}=await cloudClient.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;cloudMessage('Şifre yenileme bağlantısı gönderildi. Gelen kutunu ve Spam klasörünü kontrol et.')}catch(e){cloudMessage('Şifre yenileme gönderilemedi: '+(e.message||'Beklenmeyen hata'))}
-}
+async function loginCloud(){let email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!email||!password){cloudMessage('E-posta ve şifre gir.');return}if(!cloudClient){cloudMessage('Bağlantı kurulamadı. İnternetini kontrol et.');return}cloudMessage('Giriş yapılıyor...');let {data,error}=await cloudClient.auth.signInWithPassword({email,password});if(error){cloudMessage('Giriş hatası: '+error.message);return}await activateCloud(data.user)}
+async function registerCloud(){let email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!email||!password){cloudMessage('Üye olmak için e-posta ve şifre gir.');return}if(password.length<6){cloudMessage('Şifre en az 6 karakter olmalı. Harf ve rakam kullanabilirsin.');return}if(!cloudClient){cloudMessage('Bağlantı kurulamadı. İnternetini kontrol et.');return}cloudMessage('Üyelik oluşturuluyor...');let {data,error}=await cloudClient.auth.signUp({email,password});if(error){cloudMessage('Üyelik hatası: '+error.message);return}if(data.session&&data.user){await activateCloud(data.user)}else{cloudMessage('Üyelik isteği oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, sonra bu ekrandan giriş yap. E-posta gelmezse Spam klasörünü kontrol et.')}}
+async function forgotPasswordCloud(){let email=document.getElementById('authEmail').value.trim();if(!email){cloudMessage('Şifre yenileme bağlantısı için önce e-posta adresini yaz.');document.getElementById('authEmail').focus();return}if(!cloudClient){cloudMessage('Bağlantı henüz kurulmadı. Biraz bekleyip tekrar dene.');return}cloudMessage('Şifre yenileme e-postası gönderiliyor...');try{let redirectTo='https://25mhmt33.github.io/-borc-defterim/';let {error}=await cloudClient.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;cloudMessage('Şifre yenileme bağlantısı e-posta adresine gönderildi. Gelen kutunu ve Spam klasörünü kontrol et.')}catch(e){cloudMessage((/rate limit|email rate limit/i.test(e.message||String(e)))?'E-posta gönderim sınırına ulaşıldı. Bir süre bekle veya Supabase için özel SMTP (Resend) ayarla. Şifre sıfırlama bağlantısı GitHub Pages adresine yönlendirilecek.':'Şifre yenileme hatası: '+(e.message||e))}}
 async function saveNewPasswordCloud(){let p=document.getElementById('newPassword').value,p2=document.getElementById('newPasswordAgain').value,box=document.getElementById('passwordResetState');if(p.length<6){box.textContent='Şifre en az 6 karakter olmalı.';return}if(p!==p2){box.textContent='Şifreler aynı değil.';return}if(!cloudClient){box.textContent='Bağlantı kurulamadı.';return}box.textContent='Şifre güncelleniyor...';try{let {error}=await cloudClient.auth.updateUser({password:p});if(error)throw error;box.textContent='Şifren başarıyla değiştirildi. Giriş ekranına dönüyorsun.';setTimeout(()=>{document.getElementById('passwordResetGate').style.display='none';document.getElementById('authGate').style.display='flex';cloudMessage('Yeni şifrenle giriş yapabilirsin.');cloudClient.auth.signOut()},1200)}catch(e){box.textContent='Şifre değiştirilemedi: '+(e.message||e)}}
-async function activateCloud(user){
- cloudUser=user;cloudMessage('Hesabın ve kayıtların kontrol ediliyor...');
- try{
-  const {data,error}=await cloudClient.from('app_data').select('data').eq('owner_id',user.id).maybeSingle();if(error)throw error;
-  if(data&&data.data){db={customers:Array.isArray(data.data.customers)?data.data.customers:[],groups:Array.isArray(data.data.groups)?data.data.groups:[]};localStorage.setItem(KEY,JSON.stringify(db))}
-  else if(user.id===ADMIN_UID){await saveCloud()}
-  else{db={customers:[],groups:[]};localStorage.setItem(KEY,JSON.stringify(db));await saveCloud()}
-  refreshAll();document.getElementById('authGate').style.display='none';
-  let role='Kullanıcı';
-  try{const profileResult=await cloudClient.from('profiles').select('role').eq('id',user.id).maybeSingle();if(!profileResult.error&&profileResult.data?.role==='admin')role='Yönetici'}catch(profileErr){console.warn('Profil rolü okunamadı:',profileErr)}
-  cloudMessage('☁ Bağlandı: '+role+' · '+(user.email||''));
- }catch(e){cloudMessage('Bulut verilerine erişilemedi: '+(e.message||e));cloudUser=null;document.getElementById('authGate').style.display='flex'}
-}
+async function activateCloud(user){cloudUser=user;cloudMessage('Hesabın ve kayıtların kontrol ediliyor...');try{let {data,error}=await cloudClient.from('app_data').select('data').eq('owner_id',user.id).maybeSingle();if(error)throw error;if(data&&data.data){db={customers:Array.isArray(data.data.customers)?data.data.customers:[],groups:Array.isArray(data.data.groups)?data.data.groups:[]};localStorage.setItem(KEY,JSON.stringify(db))}else if(user.id===ADMIN_UID){/* Yalnızca mevcut yönetici hesabı, bu cihazdaki eski kayıtları ilk kez buluta aktarır. */await saveCloud()}else{/* Yeni üyeye başka kullanıcının cihazdaki yerel kayıtlarını gösterme. */db={customers:[],groups:[]};localStorage.setItem(KEY,JSON.stringify(db));await saveCloud()}refreshAll();document.getElementById('authGate').style.display='none';let {data:profile,error:profileError}=await cloudClient.from('profiles').select('role').eq('id',user.id).maybeSingle();if(profileError)throw profileError;let role=profile?.role==='admin'?'Yönetici':'Kullanıcı';cloudMessage('Bağlı: '+role+' · '+user.email);}catch(e){cloudMessage('Veri bağlantı hatası: '+(e.message||e));cloudUser=null}}
 async function logoutCloud(){if(!cloudClient)return;await cloudClient.auth.signOut();cloudUser=null;document.getElementById('authGate').style.display='flex';cloudMessage('Oturum kapatıldı. Yeniden giriş yap.')}
-async function initCloud(){
- try{
-  if(!window.supabase?.createClient)throw new Error('Supabase kütüphanesi yüklenemedi.');
-  cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  const sessionResult = await Promise.race([cloudClient.auth.getSession(), new Promise((_,reject)=>setTimeout(()=>reject(new Error('Supabase yanıt vermedi. İnternet veya Supabase erişimini kontrol et.')),12000))]);const {data,error}=sessionResult;if(error)throw error;
-  if(data.session)await activateCloud(data.session.user);else cloudMessage('☁ Bağlantı hazır. E-posta ve şifrenle giriş yap veya yeni üye ol.');
-  cloudClient.auth.onAuthStateChange((event,session)=>{
-   if(event==='SIGNED_OUT'){cloudUser=null;document.getElementById('authGate').style.display='flex';}
-   if(event==='PASSWORD_RECOVERY'){document.getElementById('authGate').style.display='none';document.getElementById('passwordResetGate').style.display='flex';document.getElementById('passwordResetState').textContent='Yeni şifreni belirle.';}
-  });
- }catch(e){cloudMessage('Bulut bağlantısı kurulamadı: '+(e.message||e)+' Sayfayı yenileyip tekrar dene.');}
-}
+async function initCloud(){try{if(!window.supabase?.createClient){cloudMessage('Bağlantı kütüphanesi yüklenemedi.');return}cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let {data}=await cloudClient.auth.getSession();if(data.session)await activateCloud(data.session.user);else cloudMessage('E-posta ve şifrenle giriş yap.');cloudClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){cloudUser=null;document.getElementById('authGate').style.display='flex'}if(event==='PASSWORD_RECOVERY'){document.getElementById('authGate').style.display='none';document.getElementById('passwordResetGate').style.display='flex';document.getElementById('passwordResetState').textContent='Yeni şifreni belirle.'}})}catch(e){cloudMessage('Bağlantı hatası: '+(e.message||e))}}
 function money(n){return new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(Number(n)||0)}
 function today(){return new Date().toISOString().slice(0,10)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function itemTotal(t){return (t.items||[]).reduce((a,i)=>a+(+i.qty||0)*(+i.price||0),0)}
 function totals(c){let given=0,paid=0;(c.transactions||[]).forEach(t=>{if(t.type==='purchase')given+=itemTotal(t);if(t.type==='payment')paid+=+t.amount||0});return {given,paid,remaining:given-paid}}
 function allTransactions(){let a=[];db.customers.forEach(c=>(c.transactions||[]).forEach(t=>a.push({...t,customerId:c.id,customerName:c.name})));return a.sort((x,y)=>(y.date||'').localeCompare(x.date||''))}
-function showPage(id){const el=document.getElementById(id);if(!el)return;document.body.classList.toggle('show-balances',id==='balances');document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const titles={dashboard:'Borç Defterim',cari:'Cari Liste',balances:'Bakiye Listesi',movements:'Hareketler',reports:'Raporlar',groups:'Gruplar',settings:'İşlemler',backup:'Yedekleme',detail:'Cari Detay',customerForm:'Yeni Cari',purchaseForm:'Borç Ekle',paymentForm:'Ödeme Al',quickMove:'Hareket Ekle'};document.getElementById('topTitle').textContent=titles[id]||'Borç Defterim';if(id==='detail')renderDetail();refreshAll();window.scrollTo({top:0,behavior:'instant'});}
+function showPage(id){const el=document.getElementById(id);if(!el)return;document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const titles={dashboard:'Borç Defterim',cari:'Cari Liste',balances:'Bakiye Listesi',movements:'Hareketler',reports:'Raporlar',groups:'Gruplar',settings:'İşlemler',backup:'Yedekleme',detail:'Cari Detay',customerForm:'Yeni Cari',purchaseForm:'Borç Ekle',paymentForm:'Ödeme Al',quickMove:'Hareket Ekle'};document.getElementById('topTitle').textContent=titles[id]||'Borç Defterim';if(id==='detail')renderDetail();refreshAll();window.scrollTo({top:0,behavior:'instant'});}
 function setCariFilter(v){cariFilter=v;renderCari()}
 function setBalanceFilter(v){balanceFilter=v;renderBalances()}
 function setMoveFilter(v){moveFilter=v;renderMovements()}
@@ -260,7 +232,7 @@ function filterButtons(prefix,v,values){values.forEach(x=>{let b=document.getEle
 function filteredCustomers(q,filter){let a=db.customers.filter(c=>(c.name||'').toLocaleLowerCase('tr-TR').includes(q)||(c.phone||'').includes(q));if(filter==='debt')a=a.filter(c=>totals(c).remaining>0);if(filter==='credit')a=a.filter(c=>totals(c).remaining<0);if(sortMode==='debt')a.sort((x,y)=>totals(y).remaining-totals(x).remaining);else if(sortMode==='low')a.sort((x,y)=>totals(x).remaining-totals(y).remaining);else a.sort((x,y)=>(x.name||'').localeCompare(y.name||'','tr'));return a}
 function customerRows(list){return list.map(c=>{let t=totals(c),amt=t.remaining;return `<div class="customer" onclick="openDetail('${c.id}')"><div class="avatar">${esc((c.name||'?').slice(0,1).toLocaleUpperCase('tr'))}</div><div class="cname">${esc(c.name)}<div class="muted">${esc(c.phone||'')}</div></div><div class="amount ${amt<0?'green':amt>0?'pink':''}">${money(Math.abs(amt))}${amt<0?' Alacak':amt>0?'':''}</div></div>`}).join('')||'<p class="muted">Kayıt bulunamadı.</p>'}
 function renderCari(){let q=(document.getElementById('cariSearch')?.value||'').toLocaleLowerCase('tr-TR');document.getElementById('cariList').innerHTML=customerRows(filteredCustomers(q,cariFilter));document.getElementById('cariSort').textContent='Sırala: '+({debt:'En yüksek borç',low:'En düşük bakiye',name:'İsim'}[sortMode]);filterButtons('cf',cariFilter,['all','debt','credit'])}
-function renderBalances(){let q=(document.getElementById('balSearch')?.value||'').toLocaleLowerCase('tr-TR');document.getElementById('balanceList').innerHTML=customerRows(filteredCustomers(q,balanceFilter));let x=db.customers.reduce((a,c)=>a+totals(c).remaining,0);document.getElementById('balanceFooter').textContent=money(x);document.getElementById('balanceFooterSticky').textContent=money(Math.abs(x))+(x<0?' Alacak':' Borç');filterButtons('bf',balanceFilter,['all','debt','credit'])}
+function renderBalances(){let q=(document.getElementById('balSearch')?.value||'').toLocaleLowerCase('tr-TR');document.getElementById('balanceList').innerHTML=customerRows(filteredCustomers(q,balanceFilter));let x=db.customers.reduce((a,c)=>a+totals(c).remaining,0);document.getElementById('balanceFooter').textContent=money(x);filterButtons('bf',balanceFilter,['all','debt','credit'])}
 function renderRecent(){let a=allTransactions().slice(0,6);document.getElementById('recentList').innerHTML=a.map(t=>`<div class="entry"><div class="entryhead"><span>${esc(t.customerName)}</span><b class="${t.type==='payment'?'green':'pink'}">${t.type==='payment'?'-':''}${money(t.type==='payment'?t.amount:itemTotal(t))}</b></div><p>${t.type==='payment'?'Nakit / Ödeme':'Borç / Alışveriş'} · ${esc(t.date||'')}</p></div>`).join('')||'<p class="muted">Henüz hareket yok.</p>'}
 function renderMovements(){let q=(document.getElementById('moveSearch')?.value||'').toLocaleLowerCase('tr-TR');let a=allTransactions().filter(t=>(t.customerName||'').toLocaleLowerCase('tr-TR').includes(q));if(moveFilter!=='all')a=a.filter(t=>t.type===moveFilter);document.getElementById('movementList').innerHTML=a.map(t=>`<div class="entry"><div class="entryhead"><span>${esc(t.customerName)}</span><b class="${t.type==='payment'?'green':'pink'}">${t.type==='payment'?'-':''}${money(t.type==='payment'?t.amount:itemTotal(t))}</b></div><p>${t.type==='payment'?'Ödeme':'Borç / Alışveriş'} · ${esc(t.date||'')}</p>${t.type==='purchase'?(t.items||[]).map(i=>`<p>${esc(i.name)} · ${i.qty} × ${money(i.price)}</p>`).join(''):''}</div>`).join('')||'<p class="muted">Hareket bulunamadı.</p>';filterButtons('mf',moveFilter,['all','purchase','payment'])}
 function renderReports(){let given=0,paid=0,m=allTransactions();db.customers.forEach(c=>{let t=totals(c);given+=t.given;paid+=t.paid});document.getElementById('reportDebt').textContent=money(given);document.getElementById('reportPaid').textContent=money(paid);document.getElementById('reportBalance').textContent=money(given-paid);document.getElementById('reportCount').textContent=db.customers.length;document.getElementById('reportMoves').textContent=m.length;document.getElementById('reportDebtBar').textContent='Borç: '+money(given);document.getElementById('reportPaidBar').textContent='Tahsilat: '+money(paid)}
@@ -283,4 +255,11 @@ function savePurchase(){let items=[];for(let r of document.querySelectorAll('#it
 function openPayment(){document.getElementById('paymentDate').value=today();document.getElementById('paymentAmount').value='';document.getElementById('paymentNote').value='';showPage('paymentForm')}
 function savePayment(){let a=+document.getElementById('paymentAmount').value,t=totals(getCustomer());if(!Number.isFinite(a)||a<=0){alert('Geçerli tutar girin.');return}if(a>t.remaining){alert('Ödeme kalan borçtan fazla olamaz. Kalan: '+money(t.remaining));return}getCustomer().transactions.push({type:'payment',date:document.getElementById('paymentDate').value||today(),amount:a,note:document.getElementById('paymentNote').value.trim()});saveDB();showPage('detail')}
 function normalizePhone(p){let n=String(p||'').replace(/\D/g,'');if(n.startsWith('0'))n=n.slice(1);if(n.length===10&&n.startsWith('5'))n='90'+n;return n}
-function sendWhatsApp(){let c=getCustomer(),t=totals(c),phone=normalizePhone(c.phone);if(!phone){alert('Önce müşterinin telefonunu ekleyin.');return}let lines=['BORÇ HESAP DÖKÜMÜ','Müşteri: '+c.name,''];[...(c.transactions||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{if(x.type==='purchase'){lines.push('Tarih: '+x.date);(x.items||[]).forEach(i=>lines.push(i.name+' | '+i.qty+' adet x '+money(i.price)+' = '+money(i.qty*i.price)));lines.push('Alışveriş toplamı: '+money(itemTotal(x)));if(x.note)lines.push('Not: '+x.note);lines.push('')}else lines.push('Ödeme ('+x.date+'): '+money(x.amount))});lines.push('----------------','Toplam borç: '+money(t.given),'Toplam ödenen: '+money(t.paid),'KALAN: '+money(t.remaining));window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(lines.join('\n')),'_bla
+function sendWhatsApp(){let c=getCustomer(),t=totals(c),phone=normalizePhone(c.phone);if(!phone){alert('Önce müşterinin telefonunu ekleyin.');return}let lines=['BORÇ HESAP DÖKÜMÜ','Müşteri: '+c.name,''];[...(c.transactions||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{if(x.type==='purchase'){lines.push('Tarih: '+x.date);(x.items||[]).forEach(i=>lines.push(i.name+' | '+i.qty+' adet x '+money(i.price)+' = '+money(i.qty*i.price)));lines.push('Alışveriş toplamı: '+money(itemTotal(x)));if(x.note)lines.push('Not: '+x.note);lines.push('')}else lines.push('Ödeme ('+x.date+'): '+money(x.amount))});lines.push('----------------','Toplam borç: '+money(t.given),'Toplam ödenen: '+money(t.paid),'KALAN: '+money(t.remaining));window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(lines.join('\n')),'_blank')}
+function support(){window.open('https://wa.me/905374218552?text='+encodeURIComponent('Merhaba, Borç Defterim uygulaması için destek almak istiyorum.'),'_blank')}
+function openTransaction(){if(!db.customers.length){alert('Önce müşteri ekleyin.');return}showPage('quickMove')}
+function quickPurchase(){currentId=document.getElementById('moveCustomer').value;openPurchase()}
+function quickPayment(){currentId=document.getElementById('moveCustomer').value;openPayment()}
+function downloadBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='borc-defterim-yedek-'+today()+'.json';a.click();URL.revokeObjectURL(url)}
+function restoreBackup(){let f=document.getElementById('restoreFile').files[0];if(!f){alert('Önce yedek dosyası seçin.');return}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.customers))throw 0;if(!confirm('Mevcut kayıtlar yedekle değiştirilecek. Devam edilsin mi?'))return;db=x;if(!Array.isArray(db.groups))db.groups=[];saveDB();showPage('dashboard');alert('Yedek geri yüklendi.')}catch(e){alert('Yedek dosyası geçersiz.')}};r.readAsText(f)}
+function pinSetup(){let p=prompt('4 h
