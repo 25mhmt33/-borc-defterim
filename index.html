@@ -437,3 +437,310 @@ db.auth.onAuthStateChange(async (event, session) => {
     showAuth("loginPage");
   }
 })();
+let customers = [];
+let editingCustomerId = null;
+
+async function loadData() {
+  if (!currentUser) return;
+
+  const { data, error } = await db
+    .from("customers")
+    .select("*")
+    .eq("owner_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    alert("Cariler yüklenemedi: " + error.message);
+    return;
+  }
+
+  customers = data || [];
+  renderCustomers();
+}
+
+function renderCustomers() {
+  const list = document.getElementById("customerList");
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  if (customers.length === 0) {
+    list.innerHTML = "<p>Henüz cari kaydı yok.</p>";
+    return;
+  }
+
+  customers.forEach(customer => {
+    const item = document.createElement("div");
+    item.className = "customer-item";
+
+    const name = document.createElement("strong");
+    name.textContent = customer.name || "";
+
+    const phone = document.createElement("p");
+    phone.textContent = customer.phone || "Telefon yok";
+
+    const open = document.createElement("button");
+    open.textContent = "Detay";
+    open.onclick = () => openCustomer(customer.id);
+
+    const edit = document.createElement("button");
+    edit.textContent = "Düzenle";
+    edit.onclick = () => editCustomer(customer.id);
+
+    const remove = document.createElement("button");
+    remove.textContent = "Sil";
+    remove.onclick = () => deleteCustomer(customer.id);
+
+    item.append(name, phone, open, edit, remove);
+    list.appendChild(item);
+  });
+}
+
+function newCustomer() {
+  editingCustomerId = null;
+
+  document.getElementById("customerName").value = "";
+  document.getElementById("customerPhone").value = "";
+
+  showPage("customerFormPage");
+}
+
+function editCustomer(id) {
+  const customer = customers.find(c => c.id === id);
+  if (!customer) return;
+
+  editingCustomerId = id;
+
+  document.getElementById("customerName").value = customer.name || "";
+  document.getElementById("customerPhone").value = customer.phone || "";
+
+  showPage("customerFormPage");
+}
+
+async function saveCustomer() {
+  if (!currentUser) return;
+
+  const name = document.getElementById("customerName").value.trim();
+  const phone = document.getElementById("customerPhone").value.trim();
+
+  if (!name) {
+    alert("Müşteri adı yaz.");
+    return;
+  }
+
+  let result;
+
+  if (editingCustomerId) {
+    result = await db
+      .from("customers")
+      .update({ name, phone })
+      .eq("id", editingCustomerId)
+      .eq("owner_id", currentUser.id);
+  } else {
+    result = await db
+      .from("customers")
+      .insert({
+        owner_id: currentUser.id,
+        name,
+        phone
+      });
+  }
+
+  if (result.error) {
+    alert("Kayıt hatası: " + result.error.message);
+    return;
+  }
+
+  alert("Cari kaydedildi.");
+  await loadData();
+  showPage("cariPage");
+}
+
+async function deleteCustomer(id) {
+  if (!confirm("Bu cariyi silmek istiyor musun?")) return;
+
+  const { error } = await db
+    .from("customers")
+    .delete()
+    .eq("id", id)
+    .eq("owner_id", currentUser.id);
+
+  if (error) {
+    alert("Silme hatası: " + error.message);
+    return;
+  }
+
+  await loadData();
+}
+
+function openCustomer(id) {
+  const customer = customers.find(c => c.id === id);
+  if (!customer) return;
+
+  selectedCustomer = customer;
+
+  document.getElementById("detailName").textContent = customer.name || "";
+  document.getElementById("detailPhone").textContent = customer.phone || "";
+
+  showPage("detailPage");
+
+  if (typeof loadCustomerTransactions === "function") {
+    loadCustomerTransactions(id);
+  }
+}
+
+function searchCustomer() {
+  const query = document
+    .getElementById("searchCustomer")
+    .value.toLocaleLowerCase("tr");
+
+  const list = document.getElementById("customerList");
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  customers
+    .filter(c =>
+      (c.name || "").toLocaleLowerCase("tr").includes(query) ||
+      (c.phone || "").includes(query)
+    )
+    .forEach(customer => {
+      const item = document.createElement("div");
+      item.className = "customer-item";
+
+      const name = document.createElement("strong");
+      name.textContent = customer.name || "";
+
+      const phone = document.createElement("p");
+      phone.textContent = customer.phone || "Telefon yok";
+
+      const button = document.createElement("button");
+      button.textContent = "Detay";
+      button.onclick = () => openCustomer(customer.id);
+
+      item.append(name, phone, button);
+      list.appendChild(item);
+    });
+}
+ async function savePurchase() {
+  if (!currentUser || !selectedCustomer) {
+    alert("Önce müşteri seç.");
+    return;
+  }
+
+  const product = document.getElementById("productName").value.trim();
+  const qty = Number(document.getElementById("productQty").value);
+  const price = Number(document.getElementById("productPrice").value);
+
+  if (!product || qty <= 0 || price <= 0) {
+    alert("Ürün, adet ve fiyatı doğru gir.");
+    return;
+  }
+
+  const total = qty * price;
+  const description =
+    "Ürün: " + product +
+    " | Adet: " + qty +
+    " | Birim fiyat: " + price + " TL";
+
+  const { error } = await db.from("transactions").insert({
+    owner_id: currentUser.id,
+    customer_id: selectedCustomer.id,
+    type: "debt",
+    amount: total,
+    description: description
+  });
+
+  if (error) {
+    alert("Borç kaydedilemedi: " + error.message);
+    return;
+  }
+
+  alert("Ürün borca eklendi.");
+  document.getElementById("productName").value = "";
+  document.getElementById("productQty").value = "1";
+  document.getElementById("productPrice").value = "";
+
+  await loadCustomerTransactions(selectedCustomer.id);
+  showPage("detailPage");
+}
+
+async function savePayment() {
+  if (!currentUser || !selectedCustomer) return;
+
+  const amount = Number(
+    document.getElementById("paymentAmount").value
+  );
+
+  if (amount <= 0) {
+    alert("Ödeme tutarını gir.");
+    return;
+  }
+
+  const { error } = await db.from("transactions").insert({
+    owner_id: currentUser.id,
+    customer_id: selectedCustomer.id,
+    type: "payment",
+    amount: amount,
+    description: "Müşteri ödemesi"
+  });
+
+  if (error) {
+    alert("Ödeme kaydedilemedi: " + error.message);
+    return;
+  }
+
+  alert("Ödeme kaydedildi.");
+  document.getElementById("paymentAmount").value = "";
+
+  await loadCustomerTransactions(selectedCustomer.id);
+  showPage("detailPage");
+}
+
+async function loadCustomerTransactions(customerId) {
+  const { data, error } = await db
+    .from("transactions")
+    .select("*")
+    .eq("owner_id", currentUser.id)
+    .eq("customer_id", customerId)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    alert("Hareketler yüklenemedi: " + error.message);
+    return;
+  }
+
+  const rows = data || [];
+  const debt = rows
+    .filter(x => x.type === "debt")
+    .reduce((sum, x) => sum + Number(x.amount || 0), 0);
+
+  const paid = rows
+    .filter(x => x.type === "payment")
+    .reduce((sum, x) => sum + Number(x.amount || 0), 0);
+
+  const balance = debt - paid;
+
+  document.getElementById("detailDebt").textContent =
+    debt.toFixed(2) + " TL";
+
+  document.getElementById("detailPaid").textContent =
+    paid.toFixed(2) + " TL";
+
+  document.getElementById("detailBalance").textContent =
+    balance.toFixed(2) + " TL";
+
+  const history = document.getElementById("history");
+  history.innerHTML = "";
+
+  rows.forEach(x => {
+    const line = document.createElement("div");
+    line.className = "customer-item";
+    line.textContent =
+      (x.type === "payment" ? "Ödeme: " : "Borç: ") +
+      x.description + " | " +
+      Number(x.amount).toFixed(2) + " TL";
+
+    history.appendChild(line);
+  });
+}
