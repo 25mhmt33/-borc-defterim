@@ -75,7 +75,7 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 </div>
 <button class="btn-green" onclick="registerCloud()">Yeni Üye Ol</button>
 <button class="btn-gray" onclick="forgotPasswordCloud()">Şifremi Unuttum</button>
-<p class="muted" style="margin:10px 0 0">İlk kez kullanıyorsan e-posta ve şifrenle üye ol. Her üyenin kayıtları kendi hesabında saklanır.</p>
+<p class="muted" style="margin:10px 0 0">İlk kez kullanıyorsan e-posta ve şifreyle üye ol. Her üyenin kayıtları kendi hesabında saklanır.</p>
 <div id="cloudState">Bağlantı kontrol ediliyor...</div>
 </div>
 </div>
@@ -213,31 +213,41 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 <button type="button" class="navbtn" data-page="groups" onclick="showPage('groups')"><span class="ico">▤</span>Gruplar</button>
 </nav>
 <script>
-// Supabase modülünü iki güvenilir CDN üzerinden sırayla yükle.
-window.__supabaseReady = (async () => {
-  const sources = [
-    'https://esm.sh/@supabase/supabase-js@2',
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+// Supabase UMD kitaplığını sırayla CDN adreslerinden yükle.
+window.__supabaseReady = new Promise((resolve, reject) => {
+  const urls = [
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+    'https://unpkg.com/@supabase/supabase-js@2'
   ];
-  let lastError = null;
-  for (const source of sources) {
-    try {
-      const module = await Promise.race([
-        import(source),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('CDN zaman aşımı: ' + source)), 12000))
-      ]);
-      const clientModule = module && typeof module.createClient === 'function'
-        ? module
-        : (module && module.default && typeof module.default.createClient === 'function' ? module.default : null);
-      if (!clientModule) throw new Error('Supabase modülü açıldı ancak createClient bulunamadı.');
-      window.supabase = clientModule;
-      return clientModule;
-    } catch (error) {
-      lastError = error;
+  let index = 0;
+  function loadNext() {
+    if (window.supabase && typeof window.supabase.createClient === 'function') {
+      resolve(window.supabase);
+      return;
     }
+    if (index >= urls.length) {
+      reject(new Error('Supabase kütüphanesi CDN adreslerinden yüklenemedi.'));
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = urls[index++];
+    script.async = true;
+    script.onload = () => {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        resolve(window.supabase);
+      } else {
+        script.remove();
+        loadNext();
+      }
+    };
+    script.onerror = () => {
+      script.remove();
+      loadNext();
+    };
+    document.head.appendChild(script);
   }
-  throw new Error('Supabase kütüphanesi yüklenemedi. İnternet/CDN erişimini kontrol et. ' + (lastError?.message || ''));
-})();
+  loadNext();
+});
 </script>
 <script>
 const SUPABASE_URL="https://zecvfcoxultelzkwsnfb.supabase.co";
@@ -269,25 +279,18 @@ async function registerCloud(){
  const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
  if(!email||!password){cloudMessage('Üye olmak için e-posta ve şifreni gir.');return}
  if(password.length<6){cloudMessage('Şifre en az 6 karakter olmalı.');return}
- if(!cloudClient){cloudMessage('Bağlantı henüz hazır değil.');return}
+ if(!cloudClient){cloudMessage('Bulut bağlantısı henüz hazır değil. İnternet bağlantını kontrol edip sayfayı yenile.');return}
  cloudMessage('Üyelik oluşturuluyor...');
- try{const {data,error}=await cloudClient.auth.signUp({email,password});if(error)throw error;if(data.user&&data.session)await activateCloud(data.user);else cloudMessage('Üyelik oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla.')}catch(e){cloudMessage('Üyelik oluşturulamadı: '+(e.message||e))}
+ try{const {data,error}=await cloudClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(error)throw error;if(data.session&&data.user){await activateCloud(data.user)}else{cloudMessage('Üyelik oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, ardından giriş yap. Spam klasörünü de kontrol et.')}}catch(e){cloudMessage('Üyelik oluşturulamadı: '+(e.message||'Beklenmeyen hata'))}
 }
-async function resetPasswordCloud(){
+async function forgotPasswordCloud(){
  const email=document.getElementById('authEmail').value.trim();
- if(!email){cloudMessage('Şifre sıfırlama bağlantısı için e-posta adresini yaz.');return}
- if(!cloudClient){cloudMessage('Bağlantı henüz hazır değil.');return}
- cloudMessage('Şifre sıfırlama bağlantısı gönderiliyor...');
- try{const {error}=await cloudClient.auth.resetPasswordForEmail(email,{redirectTo:location.href});if(error)throw error;cloudMessage('Şifre sıfırlama bağlantısı e-posta adresine gönderildi. Gelen kutunu kontrol et.')}catch(e){cloudMessage('Bağlantı gönderilemedi: '+(e.message||e))}
+ if(!email){cloudMessage('Şifre yenilemek için önce e-posta adresini yaz.');document.getElementById('authEmail').focus();return}
+ if(!cloudClient){cloudMessage('Bulut bağlantısı henüz hazır değil. Biraz sonra tekrar dene.');return}
+ cloudMessage('Şifre yenileme e-postası gönderiliyor...');
+ try{const redirectTo=window.location.origin+window.location.pathname;const {error}=await cloudClient.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;cloudMessage('Şifre yenileme bağlantısı gönderildi. Gelen kutunu ve Spam klasörünü kontrol et.')}catch(e){cloudMessage('Şifre yenileme gönderilemedi: '+(e.message||'Beklenmeyen hata'))}
 }
-async function saveNewPasswordCloud(){
- const p=document.getElementById('newPassword').value,p2=document.getElementById('newPasswordAgain').value,box=document.getElementById('passwordResetState');
- if(p.length<6){box.textContent='Şifre en az 6 karakter olmalı.';return}
- if(p!==p2){box.textContent='Şifreler aynı değil.';return}
- if(!cloudClient){box.textContent='Bağlantı kurulamadı.';return}
- box.textContent='Şifre güncelleniyor...';
- try{let {error}=await cloudClient.auth.updateUser({password:p});if(error)throw error;box.textContent='Şifren başarıyla değiştirildi. Giriş ekranına dönüyorsun.';setTimeout(()=>{document.getElementById('passwordResetGate').style.display='none';document.getElementById('authGate').style.display='flex';cloudMessage('Yeni şifrenle giriş yapabilirsin.');cloudClient.auth.signOut()},1200)}catch(e){box.textContent='Şifre değiştirilemedi: '+(e.message||e)}
-}
+async function saveNewPasswordCloud(){let p=document.getElementById('newPassword').value,p2=document.getElementById('newPasswordAgain').value,box=document.getElementById('passwordResetState');if(p.length<6){box.textContent='Şifre en az 6 karakter olmalı.';return}if(p!==p2){box.textContent='Şifreler aynı değil.';return}if(!cloudClient){box.textContent='Bağlantı kurulamadı.';return}box.textContent='Şifre güncelleniyor...';try{let {error}=await cloudClient.auth.updateUser({password:p});if(error)throw error;box.textContent='Şifren başarıyla değiştirildi. Giriş ekranına dönüyorsun.';setTimeout(()=>{document.getElementById('passwordResetGate').style.display='none';document.getElementById('authGate').style.display='flex';cloudMessage('Yeni şifrenle giriş yapabilirsin.');cloudClient.auth.signOut()},1200)}catch(e){box.textContent='Şifre değiştirilemedi: '+(e.message||e)}}
 async function activateCloud(user){
  cloudUser=user;cloudMessage('Hesabın ve kayıtların kontrol ediliyor...');
  try{
@@ -348,5 +351,4 @@ function changeCustomerGroup(v){let c=getCustomer();if(c){c.group=v;saveDB()}}
 function deleteCustomer(){if(!confirm('Bu cariyi ve tüm hareketlerini silmek istiyor musunuz?'))return;db.customers=db.customers.filter(c=>c.id!==currentId);currentId=null;saveDB();showPage('cari')}
 function openPurchase(){document.getElementById('purchaseDate').value=today();document.getElementById('purchaseNote').value='';document.getElementById('items').innerHTML='';addItem();showPage('purchaseForm')}
 function addItem(){let d=document.createElement('div');d.className='itemrow';d.innerHTML='<input class="iname" placeholder="Ürün adı"><input class="iqty" type="number" min="1" value="1"><input class="iprice" type="number" min="0" step=".01" placeholder="Fiyat"><button class="btn-pink" onclick="this.parentElement.remove()">×</button>';document.getElementById('items').appendChild(d)}
-function savePurchase(){let items=[];for(let r of document.querySelectorAll('#items .itemrow')){let name=r.querySelector('.iname').value.trim(),qty=+r.querySelector('.iqty').value,price=+r.querySelector('.iprice').value;if(!name||qty<=0||price<0||!Number.isFinite(price)){alert('Ürün, adet ve fiyatı kontrol edin.');return}items.push({name,qty,price})}if(!items.length){alert('En az bir ürün ekleyin.');return}getCustomer().transactions.push({type:'purchase',date:document.getElementById('purchaseDate').value||today(),items,note:document.getElementById('purchaseNote').value.trim()});saveDB();showPage('detail')}
-function openPayment(){document.getElementById('paymentDate').value=today();document.getElementById('paymentAmount').value='';document.getElementById('paymentNote').value=''
+function savePurchase(){let items=[];for(let r of document.querySelectorAll('#items .itemrow')){let name=r.querySelector('.iname').value.trim(),qty=+r.querySelector('.iqty').value,price=+r.querySelector('.iprice').value;if(!name||qty<=0||price<0||!Number.isFinite(price)){alert('Ürün, adet ve fiyatı kontrol edin.');return}items.push({name,qty,price})}if(!items.length){alert('En az bir ürün ekleyin.');return}getCustomer().transactions.push({type:'purchase',date:document.getElement
