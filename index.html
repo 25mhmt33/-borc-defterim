@@ -3,398 +3,437 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#477f9f">
 <title>Borç Defterim</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#343b41;color:#f4f6f7;font-family:Arial,sans-serif;padding-bottom:80px}
-header{background:#477f9f;padding:20px;position:sticky;top:0;z-index:5}
-header h1{margin:0;font-size:21px}
-main{max-width:760px;margin:auto;padding:14px}
-.page{display:none}
+body{
+ margin:0;
+ background:#090909;
+ color:#fff;
+ font-family:Arial,sans-serif;
+ padding-bottom:85px;
+}
+:root{--gold:#d6b56d;--panel:#171717;--muted:#aaa}
+header{
+ background:#111;
+ padding:20px 15px;
+ text-align:center;
+ border-bottom:1px solid #6d572e;
+}
+header h1{margin:0;color:var(--gold);font-size:23px}
+header p{color:#aaa;margin:7px 0 0;font-size:12px}
+.page{display:none;padding:16px}
 .page.active{display:block}
-.panel{background:#485159;border-radius:14px;padding:15px;margin:12px 0}
-button{border:0;border-radius:10px;padding:12px;font-weight:bold;font-size:15px;cursor:pointer}
-.blue{background:#168fc6;color:white}
-.green{background:#168453;color:white}
-.gray{background:#626b73;color:white}
-input,textarea,select{width:100%;padding:13px;margin:7px 0 13px;background:#3b4249;border:1px solid #69737b;border-radius:9px;color:white;font-size:16px}
-label{font-size:14px}
+.panel{
+ background:var(--panel);
+ border:1px solid #40351f;
+ border-radius:14px;
+ padding:16px;
+ margin-bottom:15px;
+}
+h2{color:var(--gold);font-size:19px}
+label{display:block;color:#ccc;margin:13px 0 6px}
+input,select,textarea{
+ width:100%;
+ padding:13px;
+ border:1px solid #554629;
+ border-radius:9px;
+ background:#090909;
+ color:#fff;
+ font-size:15px;
+ outline:none;
+}
+button{
+ border:0;
+ border-radius:9px;
+ padding:13px;
+ font-size:14px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.gold{background:var(--gold);color:#111}
+.dark{background:#292929;color:white;border:1px solid #554629}
+.red{background:#8e2929;color:white}
+.green{background:#176d46;color:white}
+.full{width:100%;margin-top:12px}
+.link{
+ color:var(--gold);
+ background:none;
+ padding:10px;
+}
+.bottom{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ background:#111;
+ border-top:1px solid #6d572e;
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
+ padding:9px 2px;
+ z-index:10;
+}
+.bottom button{
+ background:transparent;
+ color:#aaa;
+ padding:7px 1px;
+ font-size:11px;
+}
+.bottom button.active{color:var(--gold)}
+.bottom span{display:block;font-size:20px;margin-bottom:4px}
+.customer{
+ background:#202020;
+ border:1px solid #40351f;
+ border-radius:10px;
+ padding:14px;
+ margin:10px 0;
+ cursor:pointer;
+}
+.customer strong{color:var(--gold)}
+.muted{color:var(--muted)}
 .row{display:flex;gap:8px}
-.row>*{flex:1;min-width:0}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#4b535c;display:grid;grid-template-columns:repeat(5,1fr);height:70px;z-index:10}
-.bottom button{background:transparent;color:white;border-radius:0;font-size:12px}
-.bottom button.active{background:#168fc6}
-.customer{padding:14px;border-bottom:1px solid #69737b;display:flex;justify-content:space-between;gap:10px}
-.pink{color:#f0789a}
-.light{color:#78cda7}
-h2{font-size:19px;color:#54b6e2}
-.hidden{display:none}
+.row>*{flex:1}
+#app{display:none}
+#loginPage{display:block}
 </style>
 </head>
 <body>
 
 <header>
-<h1 id="topTitle">Borç Defterim</h1>
+<h1>📒 BORÇ DEFTERİM</h1>
+<p>Güvenli Cari ve Borç Takip Sistemi</p>
 </header>
 
-<main>
-
-<section id="cari" class="page active">
-<div class="row">
-<h2>Cari Liste</h2>
-<button class="blue" onclick="newCustomer()">+ Yeni Cari</button>
-</div>
-<input id="search" placeholder="Müşteri ara..." oninput="renderCari()">
-<div id="cariList"></div>
-</section>
-
-<section id="dashboard" class="page">
-<h2>Genel Durum</h2>
-<div class="panel">
-<p>Toplam Borç</p>
-<h2 id="totalDebt">₺0,00</h2>
-<p>Toplam Tahsilat</p>
-<h2 id="totalPaid">₺0,00</h2>
-<p>Kalan Bakiye</p>
-<h2 id="totalBalance">₺0,00</h2>
+<section id="loginPage" class="page active">
+<div class="panel" style="max-width:450px;margin:30px auto">
+<h2 style="text-align:center">Hoş Geldiniz</h2>
+<p class="muted" style="text-align:center">Hesabınıza giriş yapın</p>
+<label>E-posta</label>
+<input id="loginEmail" type="email" placeholder="E-posta adresiniz">
+<label>Şifre</label>
+<input id="loginPassword" type="password" placeholder="Şifreniz">
+<button class="gold full" onclick="loginUser()">GİRİŞ YAP</button>
+<button class="link full" onclick="forgotPassword()">ŞİFREMİ UNUTTUM</button>
+<hr style="border-color:#40351f">
+<p style="text-align:center">Hesabınız yok mu?</p>
+<button class="dark full" onclick="showAuth('registerPage')">ÜYE OL</button>
 </div>
 </section>
 
-<section id="customerForm" class="page">
-<button class="gray" onclick="showPage('cari')">← Geri</button>
+<section id="registerPage" class="page">
 <div class="panel">
-<h2>Yeni Cari</h2>
-<label>Ad Soyad / Firma</label>
-<input id="customerName" placeholder="Müşteri adı">
-<label>Telefon</label>
-<input id="customerPhone" type="tel" placeholder="05xx xxx xx xx">
-<button class="blue" style="width:100%" onclick="saveCustomer()">Kaydet</button>
-</div>
-</section>
-<section id="detail" class="page">
-<button class="gray" onclick="showPage('cari')">← Geri</button>
-<div class="panel">
-<h2 id="detailName">Müşteri</h2>
-<p id="detailPhone"></p>
-<p>Toplam Borç: <strong id="detailDebt">₺0,00</strong></p>
-<p>Ödenen: <strong id="detailPaid">₺0,00</strong></p>
-<p>Kalan: <strong id="detailBalance">₺0,00</strong></p>
-<div class="row">
-<button class="blue" onclick="openPurchase()">Borç Ekle</button>
-<button class="green" onclick="openPayment()">Ödeme Al</button>
-</div>
-<button class="blue" style="width:100%;margin-top:10px" onclick="sendWhatsApp()">WhatsApp Borç Bildirimi</button>
-</div>
-<div class="panel">
-<h2>Hareketler</h2>
-<div id="history"></div>
+<h2>Yeni Üyelik</h2>
+<label>E-posta</label>
+<input id="registerEmail" type="email" placeholder="E-posta">
+<label>Şifre</label>
+<input id="registerPassword" type="password" placeholder="En az 6 karakter">
+<button class="gold full" onclick="registerUser()">HESAP OLUŞTUR</button>
+<button class="link full" onclick="showAuth('loginPage')">Giriş ekranına dön</button>
 </div>
 </section>
 
-<section id="purchase" class="page">
-<button class="gray" onclick="showPage('detail')">← Geri</button>
+<section id="resetPage" class="page">
 <div class="panel">
-<h2>Alışveriş / Borç Ekle</h2>
-<label>Ürün adı</label>
-<input id="productName" placeholder="Ürün adı">
-<label>Adet</label>
-<input id="productQty" type="number" value="1" min="1">
-<label>Birim fiyat</label>
-<input id="productPrice" type="number" min="0" step="0.01">
-<label>Tarih</label>
-<input id="purchaseDate" type="date">
-<button class="blue" style="width:100%" onclick="savePurchase()">Borcu Kaydet</button>
+<h2>Yeni Şifre Belirle</h2>
+<label>Yeni şifre</label>
+<input id="newPassword" type="password" placeholder="Yeni şifreniz">
+<button class="gold full" onclick="updatePassword()">ŞİFREYİ KAYDET</button>
 </div>
 </section>
 
-<section id="payment" class="page">
-<button class="gray" onclick="showPage('detail')">← Geri</button>
-<div class="panel">
-<h2>Ödeme Al</h2>
-<label>Ödeme tutarı</label>
-<input id="paymentAmount" type="number" min="0.01" step="0.01">
-<label>Tarih</label>
-<input id="paymentDate" type="date">
-<button class="green" style="width:100%" onclick="savePayment()">Ödemeyi Kaydet</button>
+<div id="app">
+  <div id="dashboardPage" class="page active">
+  <div class="panel">
+    <h2>Genel Durum</h2>
+    <div class="row">
+      <div>
+        <p class="muted">Toplam Borç</p>
+        <h2 id="totalDebt">₺0,00</h2>
+      </div>
+      <div>
+        <p class="muted">Tahsilat</p>
+        <h2 id="totalPaid">₺0,00</h2>
+      </div>
+    </div>
+    <p class="muted">Kalan Bakiye</p>
+    <h2 id="totalBalance">₺0,00</h2>
+  </div>
 </div>
-</section>
 
-</main>
+<div id="cariPage" class="page">
+  <div class="panel">
+    <h2>Cariler</h2>
+    <input id="searchCustomer" placeholder="Müşteri ara...">
+    <button class="gold full" onclick="newCustomer()">+ Yeni Cari Ekle</button>
+    <div id="customerList"></div>
+  </div>
+</div>
 
-<nav class="bottom">
-<button class="active" onclick="showPage('cari')">👥<br>Cari</button>
-<button onclick="showPage('dashboard')">📊<br>Özet</button>
-<button onclick="newCustomer()">＋<br>Yeni Cari</button>
-<button onclick="showPage('cari')">📒<br>Defter</button>
-<button onclick="alert('Borç Defterim')">⚙<br>Ayarlar</button>
+<div id="customerFormPage" class="page">
+  <div class="panel">
+    <h2>Yeni Cari</h2>
+    <label>Ad Soyad / Firma</label>
+    <input id="customerName" placeholder="Müşteri adı">
+    <label>Telefon</label>
+    <input id="customerPhone" placeholder="05xx xxx xx xx">
+    <button class="gold full" onclick="saveCustomer()">KAYDET</button>
+    <button class="dark full" onclick="showPage('cariPage')">GERİ</button>
+  </div>
+</div>
+
+<div id="detailPage" class="page">
+  <div class="panel">
+    <h2 id="detailName">Müşteri</h2>
+    <p id="detailPhone" class="muted"></p>
+    <p>Toplam borç: <strong id="detailDebt">₺0,00</strong></p>
+    <p>Ödenen: <strong id="detailPaid">₺0,00</strong></p>
+    <p>Kalan: <strong id="detailBalance">₺0,00</strong></p>
+    <button class="gold full" onclick="openPurchase()">BORÇ EKLE</button>
+    <button class="green full" onclick="openPayment()">ÖDEME AL</button>
+    <button class="dark full" onclick="sendWhatsApp()">WHATSAPP BİLDİRİMİ</button>
+  </div>
+  <div class="panel">
+    <h2>Hareketler</h2>
+    <div id="history"></div>
+  </div>
+</div>
+
+<div id="purchasePage" class="page">
+  <div class="panel">
+    <h2>Ürün Borcu Ekle</h2>
+    <label>Ürün adı</label>
+    <input id="productName" placeholder="Ürün adı">
+    <label>Adet</label>
+    <input id="productQty" type="number" value="1">
+    <label>Birim fiyat</label>
+    <input id="productPrice" type="number" step="0.01">
+    <button class="gold full" onclick="savePurchase()">BORCU KAYDET</button>
+  </div>
+</div>
+
+<div id="paymentPage" class="page">
+  <div class="panel">
+    <h2>Ödeme Al</h2>
+    <label>Ödeme tutarı</label>
+    <input id="paymentAmount" type="number" step="0.01">
+    <button class="green full" onclick="savePayment()">ÖDEMEYİ KAYDET</button>
+  </div>
+</div>
+
+<div id="ledgerPage" class="page">
+  <div class="panel">
+    <h2>Defter</h2>
+    <div id="ledgerList"></div>
+  </div>
+</div>
+
+<div id="settingsPage" class="page">
+  <div class="panel">
+    <h2>Ayarlar</h2>
+    <p id="accountEmail"></p>
+    <button class="red full" onclick="logoutUser()">GÜVENLİ ÇIKIŞ</button>
+  </div>
+</div>
+
+</div>
+
+<nav class="bottom" id="bottomMenu">
+  <button class="active" onclick="showPage('cariPage',this)">
+    <span>👥</span>Cariler
+  </button>
+  <button onclick="showPage('dashboardPage',this)">
+    <span>📊</span>Özet
+  </button>
+  <button onclick="newCustomer()">
+    <span>＋</span>Yeni Cari
+  </button>
+  <button onclick="showPage('ledgerPage',this)">
+    <span>📒</span>Defter
+  </button>
+  <button onclick="showPage('settingsPage',this)">
+    <span>⚙️</span>Ayarlar
+  </button>
 </nav>
 <script>
-const KEY = "borc_defterim_simple_v1";
-let db = JSON.parse(localStorage.getItem(KEY) || '{"customers":[]}');
-let currentId = null;
+const SUPABASE_URL = "https://zecvfcoxultelzkwsnfb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0i4dpbxpUkKjC02tHK5Grg_4IBwlfnt";
+const APP_URL = "https://25mhmt33.github.io/-borc-defterim/";
 
-function saveDB() {
-  localStorage.setItem(KEY, JSON.stringify(db));
-}
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-function money(value) {
-  return new Intl.NumberFormat("tr-TR", {
-    style: "currency",
-    currency: "TRY"
-  }).format(Number(value) || 0);
-}
+let currentUser = null;
+let selectedCustomer = null;
 
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, function(c) {
-    return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[c];
-  });
-}
+function showAuth(id) {
+  document.getElementById("app").style.display = "none";
+  document.getElementById("bottomMenu").style.display = "none";
 
-function getCustomer() {
-  return db.customers.find(c => c.id === currentId);
-}
-
-function totals(c) {
-  const debt = c.transactions
-    .filter(t => t.type === "purchase")
-    .reduce((s, t) => s + t.qty * t.price, 0);
-
-  const paid = c.transactions
-    .filter(t => t.type === "payment")
-    .reduce((s, t) => s + t.amount, 0);
-
-  return { debt, paid, balance: debt - paid };
-}
-
-function showPage(id) {
   document.querySelectorAll(".page").forEach(p => {
     p.classList.remove("active");
   });
 
-  const page = document.getElementById(id);
-  if (page) page.classList.add("active");
-
-  if (id === "cari") renderCari();
-  if (id === "detail") renderDetail();
+  document.getElementById(id).classList.add("active");
 }
 
-function newCustomer() {
-  document.getElementById("customerName").value = "";
-  document.getElementById("customerPhone").value = "";
-  showPage("customerForm");
+function showPage(id, button) {
+  document.querySelectorAll(".page").forEach(p => {
+    p.classList.remove("active");
+  });
+
+  document.getElementById(id).classList.add("active");
+
+  document.querySelectorAll(".bottom button").forEach(b => {
+    b.classList.remove("active");
+  });
+
+  if (button) button.classList.add("active");
 }
 
-function saveCustomer() {
-  const name = document.getElementById("customerName").value.trim();
-  const phone = document.getElementById("customerPhone").value.trim();
+async function loginUser() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
 
-  if (!name) {
-    alert("Müşteri adını yaz.");
+  if (!email || !password) {
+    alert("E-posta ve şifre gir.");
     return;
   }
 
-  const customer = {
-    id: Date.now().toString(),
-    name,
-    phone,
-    transactions: []
-  };
+  const { error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
 
-  db.customers.push(customer);
-  currentId = customer.id;
-  saveDB();
-  showPage("cari");
+  if (error) {
+    alert("Giriş yapılamadı: " + error.message);
+  }
 }
 
-function renderCari() {
-  const list = document.getElementById("cariList");
-  if (!list) return;
+async function registerUser() {
+  const email = document.getElementById("registerEmail").value.trim();
+  const password = document.getElementById("registerPassword").value;
 
-  const search = (document.getElementById("search")?.value || "")
-    .toLocaleLowerCase("tr-TR");
-
-  const customers = db.customers.filter(c =>
-    c.name.toLocaleLowerCase("tr-TR").includes(search) ||
-    c.phone.includes(search)
-  );
-
-  if (!customers.length) {
-    list.innerHTML = "<p>Henüz müşteri yok.</p>";
+  if (!email || !password) {
+    alert("E-posta ve şifre gir.");
     return;
   }
 
-  list.innerHTML = customers.map(c => {
-    const balance = totals(c).balance;
-
-    return `
-      <div class="customer" onclick="openDetail('${c.id}')">
-        <strong>${esc(c.name)}</strong>
-        <p>${esc(c.phone)}</p>
-        <b>Kalan borç: ${money(balance)}</b>
-      </div>
-    `;
-  }).join("");
-}
-
-function openDetail(id) {
-  currentId = id;
-  showPage("detail");
-}
-
-function renderDetail() {
-  const c = getCustomer();
-  if (!c) {
-    showPage("cari");
+  if (password.length < 6) {
+    alert("Şifre en az 6 karakter olmalı.");
     return;
   }
 
-  const t = totals(c);
-
-  document.getElementById("detailName").textContent = c.name;
-  document.getElementById("detailPhone").textContent = c.phone;
-  document.getElementById("detailDebt").textContent = money(t.debt);
-  document.getElementById("detailPaid").textContent = money(t.paid);
-  document.getElementById("detailBalance").textContent = money(t.balance);
-
-  const history = document.getElementById("history");
-
-  if (!c.transactions.length) {
-    history.innerHTML = "<p>Henüz hareket yok.</p>";
-    return;
-  }
-
-  history.innerHTML = [...c.transactions].reverse().map(item => {
-    if (item.type === "purchase") {
-      return `
-        <div class="customer">
-          <strong>${esc(item.name)}</strong>
-          <p>${item.qty} adet × ${money(item.price)}</p>
-          <b>Borç: ${money(item.qty * item.price)}</b>
-          <p>${esc(item.date)}</p>
-        </div>
-      `;
+  const { error } = await db.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: APP_URL
     }
+  });
 
-    return `
-      <div class="customer">
-        <strong>Ödeme alındı</strong>
-        <p>${money(item.amount)}</p>
-        <p>${esc(item.date)}</p>
-      </div>
-    `;
-  }).join("");
+  if (error) {
+    alert("Kayıt hatası: " + error.message);
+  } else {
+    alert("Kayıt oluşturuldu. E-posta doğrulaması gerekiyorsa gelen kutunu kontrol et.");
+  }
 }
 
-function openPurchase() {
-  document.getElementById("productName").value = "";
-  document.getElementById("productQty").value = "1";
-  document.getElementById("productPrice").value = "";
-  document.getElementById("purchaseDate").value =
-    new Date().toISOString().slice(0, 10);
+async function forgotPassword() {
+  const email = document.getElementById("loginEmail").value.trim();
 
-  showPage("purchase");
-}
-
-function savePurchase() {
-  const c = getCustomer();
-  if (!c) return;
-
-  const name = document.getElementById("productName").value.trim();
-  const qty = Number(document.getElementById("productQty").value);
-  const price = Number(document.getElementById("productPrice").value);
-  const date = document.getElementById("purchaseDate").value;
-
-  if (!name || qty <= 0 || price < 0 || !date) {
-    alert("Ürün, adet, fiyat ve tarihi kontrol et.");
+  if (!email) {
+    alert("Önce e-posta adresini yaz.");
     return;
   }
 
-  c.transactions.push({
-    type: "purchase",
-    name,
-    qty,
-    price,
-    date
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: APP_URL
   });
 
-  saveDB();
-  showPage("detail");
+  if (error) {
+    alert("Şifre sıfırlama hatası: " + error.message);
+  } else {
+    alert("Şifre sıfırlama bağlantısı e-posta adresine gönderildi.");
+  }
 }
 
-function openPayment() {
-  document.getElementById("paymentAmount").value = "";
-  document.getElementById("paymentDate").value =
-    new Date().toISOString().slice(0, 10);
+async function updatePassword() {
+  const password = document.getElementById("newPassword").value;
 
-  showPage("payment");
-}
-
-function savePayment() {
-  const c = getCustomer();
-  if (!c) return;
-
-  const amount = Number(document.getElementById("paymentAmount").value);
-  const date = document.getElementById("paymentDate").value;
-
-  if (amount <= 0 || !date) {
-    alert("Geçerli ödeme tutarı ve tarih gir.");
+  if (!password || password.length < 6) {
+    alert("Yeni şifre en az 6 karakter olmalı.");
     return;
   }
 
-  c.transactions.push({
-    type: "payment",
-    amount,
-    date
+  const { error } = await db.auth.updateUser({
+    password
   });
 
-  saveDB();
-  showPage("detail");
+  if (error) {
+    alert("Şifre değiştirilemedi: " + error.message);
+  } else {
+    alert("Şifren değiştirildi.");
+    await db.auth.signOut();
+  }
 }
 
-function sendWhatsApp() {
-  const c = getCustomer();
-  if (!c) return;
+async function logoutUser() {
+  const { error } = await db.auth.signOut();
 
-  let phone = c.phone.replace(/\D/g, "");
-  if (phone.startsWith("0")) phone = "90" + phone;
-  if (!phone.startsWith("90")) phone = "90" + phone;
-
-  const t = totals(c);
-
-  let message = "BORÇ BİLDİRİMİ\n";
-  message += "Müşteri: " + c.name + "\n\n";
-  message += "ALIŞVERİŞLER:\n";
-
-  c.transactions
-    .filter(x => x.type === "purchase")
-    .forEach(x => {
-      message += x.name + " | " + x.qty + " adet | ";
-      message += money(x.qty * x.price) + "\n";
-    });
-
-  message += "\nToplam alışveriş: " + money(t.debt);
-  message += "\nYapılan ödeme: " + money(t.paid);
-  message += "\nKalan borç: " + money(t.balance);
-
-  const url = "https://wa.me/" + phone +
-    "?text=" + encodeURIComponent(message);
-
-  window.open(url, "_blank");
+  if (error) {
+    alert(error.message);
+  }
 }
 
-const searchInput = document.getElementById("search");
-if (searchInput) {
-  searchInput.addEventListener("input", renderCari);
+async function openApp(user) {
+  currentUser = user;
+
+  document.getElementById("loginPage").classList.remove("active");
+  document.getElementById("registerPage").classList.remove("active");
+  document.getElementById("resetPage").classList.remove("active");
+
+  document.getElementById("app").style.display = "block";
+  document.getElementById("bottomMenu").style.display = "flex";
+
+  const emailBox = document.getElementById("accountEmail");
+  if (emailBox) emailBox.textContent = user.email || "";
+
+  showPage("dashboardPage");
+
+  if (typeof loadData === "function") {
+    await loadData();
+  }
 }
 
-renderCari();
-</script>
-</body>
-</html>
+db.auth.onAuthStateChange(async (event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    showAuth("resetPage");
+    return;
+  }
+
+  if (session && session.user) {
+    await openApp(session.user);
+  } else {
+    currentUser = null;
+    showAuth("loginPage");
+  }
+});
+
+(async function startApp() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    alert("Oturum kontrolü yapılamadı: " + error.message);
+    showAuth("loginPage");
+    return;
+  }
+
+  if (data.session && data.session.user) {
+    await openApp(data.session.user);
+  } else {
+    showAuth("loginPage");
+  }
+})();
