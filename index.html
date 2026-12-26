@@ -286,4 +286,149 @@ cloudTimer=setTimeout(saveCloud,900)
 }
 async function saveCloud(){
 if(!cloudUser||!cloudClient||cloudBusy)return;
-  if(!cloudUser||!cloudClient||cloudBusy)return;
+cloudBusy=true;
+cloudMessage('Buluta kaydediliyor...');
+try{
+let {error}=await cloudClient.from('app_data').upsert({
+owner_id:cloudUser.id,
+data:db,
+updated_at:new Date().toISOString()
+},{onConflict:'owner_id'});
+if(error)throw error;
+cloudMessage('☁ Buluta kaydedildi');
+}catch(e){
+cloudMessage('Bulut kaydı başarısız: '+(e.message||e));
+}finally{
+cloudBusy=false
+}
+}
+const ADMIN_UID='2f57903e-0b02-4314-86fd-acd30aacf7aa';
+
+async function loginCloud(){
+const email=document.getElementById('authEmail').value.trim();
+const password=document.getElementById('authPassword').value;
+if(!email||!password){cloudMessage('E-posta ve şifreni gir.');return}
+if(!cloudClient){cloudMessage('Bulut bağlantısı henüz hazır değil.');return}
+cloudMessage('Giriş yapılıyor...');
+try{
+const {data,error}=await cloudClient.auth.signInWithPassword({email,password});
+if(error)throw error;
+if(!data.user)throw new Error('Kullanıcı bilgisi alınamadı.');
+await activateCloud(data.user)
+}catch(e){
+cloudMessage('Giriş yapılamadı: '+(e.message||'Beklenmeyen hata'))
+}
+}
+
+async function registerCloud(){
+const email=document.getElementById('authEmail').value.trim();
+const password=document.getElementById('authPassword').value;
+if(!email||!password){cloudMessage('Üye olmak için e-posta ve şifreni gir.');return}
+if(password.length<6){cloudMessage('Şifre en az 6 karakter olmalı.');return}
+if(!cloudClient){cloudMessage('Bulut bağlantısı henüz hazır değil.');return}
+cloudMessage('Üyelik oluşturuluyor...');
+try{
+const {data,error}=await cloudClient.auth.signUp({email,password});
+if(error)throw error;
+if(data.session&&data.user)await activateCloud(data.user);
+else cloudMessage('Üyelik oluşturuldu. E-postanı doğrula, ardından giriş yap.')
+}catch(e){
+cloudMessage('Üyelik oluşturulamadı: '+(e.message||e))
+}
+}
+
+async function forgotPasswordCloud(){
+const email=document.getElementById('authEmail').value.trim();
+if(!email){cloudMessage('Önce e-posta adresini yaz.');return}
+if(!cloudClient){cloudMessage('Bulut bağlantısı henüz hazır değil.');return}
+cloudMessage('Şifre yenileme e-postası gönderiliyor...');
+try{
+const {error}=await cloudClient.auth.resetPasswordForEmail(email);
+if(error)throw error;
+cloudMessage('Şifre yenileme bağlantısı gönderildi.')
+}catch(e){
+cloudMessage('Şifre yenileme gönderilemedi: '+(e.message||e))
+}
+}
+
+async function saveNewPasswordCloud(){
+let p=document.getElementById('newPassword').value;
+let p2=document.getElementById('newPasswordAgain').value;
+let box=document.getElementById('passwordResetState');
+if(p.length<6){box.textContent='Şifre en az 6 karakter olmalı.';return}
+if(p!==p2){box.textContent='Şifreler aynı değil.';return}
+if(!cloudClient){box.textContent='Bağlantı kurulamadı.';return}
+box.textContent='Şifre güncelleniyor...';
+try{
+let {error}=await cloudClient.auth.updateUser({password:p});
+if(error)throw error;
+box.textContent='Şifren başarıyla değiştirildi.'
+}catch(e){
+box.textContent='Şifre değiştirilemedi: '+(e.message||e)
+}
+}
+
+async function activateCloud(user){
+cloudUser=user;
+cloudMessage('Hesabın ve kayıtların kontrol ediliyor...');
+try{
+const {data,error}=await cloudClient.from('app_data').select('data').eq('owner_id',user.id).maybeSingle();
+if(error)throw error;
+if(data&&data.data){
+db={
+customers:Array.isArray(data.data.customers)?data.data.customers:[],
+groups:Array.isArray(data.data.groups)?data.data.groups:[]
+};
+localStorage.setItem(KEY,JSON.stringify(db));
+}else{
+await saveCloud()
+}
+refreshAll();
+document.getElementById('authGate').style.display='none';
+cloudMessage('☁ Bağlandı: '+(user.email||''));
+}catch(e){
+cloudMessage('Bulut verilerine erişilemedi: '+(e.message||e));
+cloudUser=null;
+document.getElementById('authGate').style.display='flex'
+}
+}
+
+async function logoutCloud(){
+if(!cloudClient)return;
+await cloudClient.auth.signOut();
+cloudUser=null;
+document.getElementById('authGate').style.display='flex';
+cloudMessage('Oturum kapatıldı.')
+}
+
+async function initCloud(){
+try{
+if(!window.supabase?.createClient)throw new Error('Supabase kütüphanesi yüklenemedi.');
+cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const {data,error}=await cloudClient.auth.getSession();
+if(error)throw error;
+if(data.session)await activateCloud(data.session.user);
+else cloudMessage('☁ Bağlantı hazır. Giriş yap veya yeni üye ol.');
+}catch(e){
+cloudMessage('Bulut bağlantısı kurulamadı: '+(e.message||e))
+}
+}
+
+function money(n){
+return new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(Number(n)||0)
+}
+function today(){return new Date().toISOString().slice(0,10)}
+function esc(s){
+return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+}
+function itemTotal(t){
+return (t.items||[]).reduce((a,i)=>a+(+i.qty||0)*(+i.price||0),0)
+}
+function totals(c){
+let given=0,paid=0;
+(c.transactions||[]).forEach(t=>{
+if(t.type==='purchase')given+=itemTotal(t);
+if(t.type==='payment')paid+=+t.amount||0
+});
+return {given,paid,remaining:given-paid}
+}
