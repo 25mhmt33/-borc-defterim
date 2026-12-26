@@ -75,7 +75,7 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 </div>
 <button class="btn-green" onclick="registerCloud()">Yeni Üye Ol</button>
 <button class="btn-gray" onclick="forgotPasswordCloud()">Şifremi Unuttum</button>
-<p class="muted" style="margin:10px 0 0">İlk kez kullanıyorsan e-posta ve şifreyle üye ol. Her üyenin kayıtları kendi hesabında saklanır.</p>
+<p class="muted" style="margin:10px 0 0">İlk kez kullanıyorsan e-posta ve şifrenle üye ol. Her üyenin kayıtları kendi hesabında saklanır.</p>
 <div id="cloudState">Bağlantı kontrol ediliyor...</div>
 </div>
 </div>
@@ -213,26 +213,38 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 <button type="button" class="navbtn" data-page="groups" onclick="showPage('groups')"><span class="ico">▤</span>Gruplar</button>
 </nav>
 <script>
-// Supabase UMD kitaplığını sırayla CDN adreslerinden yükle.
+// Supabase UMD kitaplığını klasik script olarak yükle; module import gerektirmez.
 window.__supabaseReady = new Promise((resolve, reject) => {
-  const urls = [
+  const sources = [
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
     'https://unpkg.com/@supabase/supabase-js@2'
   ];
   let index = 0;
+  const timeoutMs = 15000;
   function loadNext() {
     if (window.supabase && typeof window.supabase.createClient === 'function') {
       resolve(window.supabase);
       return;
     }
-    if (index >= urls.length) {
-      reject(new Error('Supabase kütüphanesi CDN adreslerinden yüklenemedi.'));
+    if (index >= sources.length) {
+      reject(new Error('Supabase kütüphanesi yüklenemedi. İnternet bağlantısını veya CDN erişimini kontrol et.'));
       return;
     }
     const script = document.createElement('script');
-    script.src = urls[index++];
+    const source = sources[index++];
+    let finished = false;
+    const timer = setTimeout(() => {
+      if (finished) return;
+      finished = true;
+      script.remove();
+      loadNext();
+    }, timeoutMs);
+    script.src = source;
     script.async = true;
     script.onload = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
       if (window.supabase && typeof window.supabase.createClient === 'function') {
         resolve(window.supabase);
       } else {
@@ -241,6 +253,9 @@ window.__supabaseReady = new Promise((resolve, reject) => {
       }
     };
     script.onerror = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
       script.remove();
       loadNext();
     };
@@ -351,4 +366,24 @@ function changeCustomerGroup(v){let c=getCustomer();if(c){c.group=v;saveDB()}}
 function deleteCustomer(){if(!confirm('Bu cariyi ve tüm hareketlerini silmek istiyor musunuz?'))return;db.customers=db.customers.filter(c=>c.id!==currentId);currentId=null;saveDB();showPage('cari')}
 function openPurchase(){document.getElementById('purchaseDate').value=today();document.getElementById('purchaseNote').value='';document.getElementById('items').innerHTML='';addItem();showPage('purchaseForm')}
 function addItem(){let d=document.createElement('div');d.className='itemrow';d.innerHTML='<input class="iname" placeholder="Ürün adı"><input class="iqty" type="number" min="1" value="1"><input class="iprice" type="number" min="0" step=".01" placeholder="Fiyat"><button class="btn-pink" onclick="this.parentElement.remove()">×</button>';document.getElementById('items').appendChild(d)}
-function savePurchase(){let items=[];for(let r of document.querySelectorAll('#items .itemrow')){let name=r.querySelector('.iname').value.trim(),qty=+r.querySelector('.iqty').value,price=+r.querySelector('.iprice').value;if(!name||qty<=0||price<0||!Number.isFinite(price)){alert('Ürün, adet ve fiyatı kontrol edin.');return}items.push({name,qty,price})}if(!items.length){alert('En az bir ürün ekleyin.');return}getCustomer().transactions.push({type:'purchase',date:document.getElement
+function savePurchase(){let items=[];for(let r of document.querySelectorAll('#items .itemrow')){let name=r.querySelector('.iname').value.trim(),qty=+r.querySelector('.iqty').value,price=+r.querySelector('.iprice').value;if(!name||qty<=0||price<0||!Number.isFinite(price)){alert('Ürün, adet ve fiyatı kontrol edin.');return}items.push({name,qty,price})}if(!items.length){alert('En az bir ürün ekleyin.');return}getCustomer().transactions.push({type:'purchase',date:document.getElementById('purchaseDate').value||today(),items,note:document.getElementById('purchaseNote').value.trim()});saveDB();showPage('detail')}
+function openPayment(){document.getElementById('paymentDate').value=today();document.getElementById('paymentAmount').value='';document.getElementById('paymentNote').value='';showPage('paymentForm')}
+function savePayment(){let a=+document.getElementById('paymentAmount').value,t=totals(getCustomer());if(!Number.isFinite(a)||a<=0){alert('Geçerli tutar girin.');return}if(a>t.remaining){alert('Ödeme kalan borçtan fazla olamaz. Kalan: '+money(t.remaining));return}getCustomer().transactions.push({type:'payment',date:document.getElementById('paymentDate').value||today(),amount:a,note:document.getElementById('paymentNote').value.trim()});saveDB();showPage('detail')}
+function normalizePhone(p){let n=String(p||'').replace(/\D/g,'');if(n.startsWith('0'))n=n.slice(1);if(n.length===10&&n.startsWith('5'))n='90'+n;return n}
+function sendWhatsApp(){let c=getCustomer(),t=totals(c),phone=normalizePhone(c.phone);if(!phone){alert('Önce müşterinin telefonunu ekleyin.');return}let lines=['BORÇ HESAP DÖKÜMÜ','Müşteri: '+c.name,''];[...(c.transactions||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{if(x.type==='purchase'){lines.push('Tarih: '+x.date);(x.items||[]).forEach(i=>lines.push(i.name+' | '+i.qty+' adet x '+money(i.price)+' = '+money(i.qty*i.price)));lines.push('Alışveriş toplamı: '+money(itemTotal(x)));if(x.note)lines.push('Not: '+x.note);lines.push('')}else lines.push('Ödeme ('+x.date+'): '+money(x.amount))});lines.push('----------------','Toplam borç: '+money(t.given),'Toplam ödenen: '+money(t.paid),'KALAN: '+money(t.remaining));window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(lines.join('\n')),'_blank')}
+function support(){window.open('https://wa.me/905374218552?text='+encodeURIComponent('Merhaba, Borç Defterim uygulaması için destek almak istiyorum.'),'_blank')}
+function openTransaction(){if(!db.customers.length){alert('Önce müşteri ekleyin.');return}showPage('quickMove')}
+function quickPurchase(){currentId=document.getElementById('moveCustomer').value;openPurchase()}
+function quickPayment(){currentId=document.getElementById('moveCustomer').value;openPayment()}
+function downloadBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='borc-defterim-yedek-'+today()+'.json';a.click();URL.revokeObjectURL(url)}
+function restoreBackup(){let f=document.getElementById('restoreFile').files[0];if(!f){alert('Önce yedek dosyası seçin.');return}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.customers))throw 0;if(!confirm('Mevcut kayıtlar yedekle değiştirilecek. Devam edilsin mi?'))return;db=x;if(!Array.isArray(db.groups))db.groups=[];saveDB();showPage('dashboard');alert('Yedek geri yüklendi.')}catch(e){alert('Yedek dosyası geçersiz.')}};r.readAsText(f)}
+function pinSetup(){let p=prompt('4 haneli PIN belirle (boş bırakırsan kaldırılır):');if(p===null)return;if(p&&!/^\d{4}$/.test(p)){alert('PIN 4 rakam olmalı.');return}if(p)localStorage.setItem('borc_pin',p);else localStorage.removeItem('borc_pin');alert('PIN tercihi kaydedildi. Uygulama kilidi henüz etkin değil.')}
+function themeToggle(){document.body.classList.toggle('light');localStorage.setItem('borc_theme',document.body.classList.contains('light')?'light':'dark')}
+function fontToggle(){document.body.style.fontSize=document.body.style.fontSize==='17px'?'':'17px'}
+// Alt menü sekmeleri inline showPage olaylarıyla çalışır.
+if(localStorage.getItem('borc_theme')==='light')document.body.classList.add('light');
+withCloudTimeout(window.__supabaseReady,'Supabase kütüphanesi yükleme',26000).then(()=>initCloud()).catch(e=>cloudMessage('Bağlantı kurulamadı: '+(e.message||e)+' Sayfayı yenileyip tekrar dene.'));
+try{refreshAll()}catch(e){console.error('Ekran yükleme hatası:',e);cloudMessage('Ekran yükleme hatası: '+(e.message||e))}
+</script>
+</body>
+</html>
