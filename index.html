@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>Borç Defterim</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:22px;background:#181818;border-bottom:2px solid #c9a64e}
+header h1{margin:0;color:#e0bd65;font-size:25px}
+header p{color:#aaa;margin:8px 0 0}
+main{max-width:700px;margin:auto;padding:14px}
+.card{background:#1d1d1d;border:1px solid #383838;border-radius:13px;padding:15px;margin:13px 0}
+h2{font-size:17px;color:#e0bd65;margin:0 0 13px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;background:#111;color:white;border:1px solid #494949;border-radius:8px;font-size:15px}
+label{font-size:13px;color:#bbb}
+button{border:0;border-radius:8px;padding:12px;font-weight:bold;cursor:pointer}
+.gold{background:#c9a64e;color:#111;width:100%}
+.green{background:#16834d;color:white}
+.gray{background:#383838;color:white}
+.red{background:#8d2929;color:white}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:#252525;padding:14px;border-radius:10px}
+.stat small{color:#aaa}
+.stat strong{display:block;color:#e0bd65;font-size:20px;margin-top:7px}
+.product{background:#171717;border:1px solid #444;padding:10px;border-radius:9px;margin:10px 0}
+.productGrid{display:grid;grid-template-columns:1fr 80px;gap:7px}
+.productGrid input{margin-bottom:5px}
+.customer{padding:12px 0;border-bottom:1px solid #393939}
+.customer:last-child{border:0}
+.muted{color:#aaa;font-size:13px}
+.hidden{display:none}
+.small{font-size:12px;padding:8px;margin:5px 3px 0 0}
+.balance{color:#e0bd65;font-weight:bold}
+#messagePreview{white-space:pre-wrap;line-height:1.6;font-size:14px;background:#111;padding:12px;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+<h1>💰 BORÇ DEFTERİM</h1>
+<p>Alışveriş • Borç • Ödeme • WhatsApp</p>
+</header>
+<main>
+
+<div class="stats">
+<div class="stat"><small>Toplam kalan alacak</small><strong id="totalDebt">0 TL</strong></div>
+<div class="stat"><small>Müşteri sayısı</small><strong id="customerCount">0</strong></div>
+</div>
+
+<div class="card">
+<h2>➕ Yeni Müşteri</h2>
+<label>Müşteri adı</label>
+<input id="newName" placeholder="Adı soyadı">
+<label>Telefon numarası</label>
+<input id="newPhone" type="tel" placeholder="05XXXXXXXXX">
+<button class="gold" onclick="addCustomer()">Müşteri Kaydet</button>
+</div>
+
+<div class="card">
+<h2>📒 Müşteri İşlemleri</h2>
+<label>Müşteri seç</label>
+<select id="customerSelect" onchange="renderDetails()">
+<option value="">Müşteri seçiniz</option>
+</select>
+<div class="actions">
+<button class="gold" onclick="openPurchase()">🛍️ Yeni Borç</button>
+<button class="green" onclick="openPayment()">💵 Ödeme Al</button>
+</div>
+</div>
+
+<div class="card hidden" id="purchaseBox">
+<h2>🛍️ Alışveriş Detayları</h2>
+<label>Alışveriş tarihi</label>
+<input type="date" id="purchaseDate">
+<div id="products"></div>
+<button class="gray" onclick="addProduct()">+ Ürün Ekle</button>
+<p>Alışveriş toplamı: <strong class="balance" id="purchaseTotal">0 TL</strong></p>
+<label>Açıklama</label>
+<input id="purchaseNote" placeholder="İsteğe bağlı not">
+<button class="gold" onclick="savePurchase()">Borcu Kaydet</button>
+</div>
+
+<div class="card hidden" id="paymentBox">
+<h2>💵 Ödeme Kaydı</h2>
+<label>Ödeme tutarı (TL)</label>
+<input id="paymentAmount" type="number" min="0.01" step="0.01" placeholder="Ödeme tutarı">
+<label>Ödeme tarihi</label>
+<input type="date" id="paymentDate">
+<label>Not</label>
+<input id="paymentNote" placeholder="Nakit, havale vb.">
+<button class="green" style="width:100%" onclick="savePayment()">Ödemeyi Kaydet</button>
+</div>
+
+<div class="card hidden" id="detailBox">
+<h2>👤 Müşteri Hesabı</h2>
+<div id="customerDetails"></div>
+<button class="gold" onclick="sendWhatsApp()">📲 Detaylı WhatsApp Mesajı Gönder</button>
+</div>
+
+<div class="card">
+<h2>📋 Müşteri Listesi</h2>
+<div id="customerList"></div>
+</div>
+
+<div class="card">
+<h2>💾 Yedekleme</h2>
+<button class="gray" style="width:100%;margin-bottom:8px" onclick="backup()">Yedek indir</button>
+<button class="gray" style="width:100%" onclick="document.getElementById('restoreFile').click()">Yedek geri yükle</button>
+<input type="file" id="restoreFile" accept=".json" hidden onchange="restoreBackup(event)">
+</div>
+
+</main>
+<script>
+const KEY="borc_defterim_v1";
+let db=JSON.parse(localStorage.getItem(KEY)||'{"customers":[]}');
+let selectedId=null;
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+ render();
+}
+function money(n){
+ return Number(n||0).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" TL";
+}
+function dateToday(){
+ return new Date().toISOString().slice(0,10);
+}
+function customer(){
+ return db.customers.find(c=>c.id===selectedId);
+}
+function totals(c){
+ let debt=0,payment=0;
+ c.transactions.forEach(t=>{
+  if(t.type==="purchase") debt+=t.items.reduce((s,i)=>s+i.qty*i.price,0);
+  if(t.type==="payment") payment+=t.amount;
+ });
+ return {debt,payment,balance:debt-payment};
+}
+function addCustomer(){
+ const name=document.getElementById("newName").value.trim();
+ const phone=document.getElementById("newPhone").value.trim();
+ if(!name){alert("Müşteri adını yazın.");return}
+ const c={id:String(Date.now()),name,phone,transactions:[]};
+ db.customers.push(c);
+ selectedId=c.id;
+ document.getElementById("newName").value="";
+ document.getElementById("newPhone").value="";
+ save();
+ document.getElementById("customerSelect").value=selectedId;
+ renderDetails();
+}
+function render(){
+ const sel=document.getElementById("customerSelect");
+ const old=selectedId;
+ sel.innerHTML='<option value="">Müşteri seçiniz</option>';
+ db.customers.forEach(c=>{
+  const o=document.createElement("option");
+  o.value=c.id;o.textContent=c.name;
+  sel.appendChild(o);
+ });
+ if(db.customers.some(c=>c.id===old))sel.value=old;
+ let all=0;
+ db.customers.forEach(c=>all+=totals(c).balance);
+ document.getElementById("totalDebt").textContent=money(all);
+ document.getElementById("customerCount").textContent=db.customers.length;
+ const list=document.getElementById("customerList");
+ list.innerHTML="";
+ if(!db.customers.length)list.textContent="Henüz müşteri eklenmedi.";
+ db.customers.forEach(c=>{
+  const b=totals(c);
+  const div=document.createElement("div");
+  div.className="customer";
+  const status=b.payment===0&&b.debt>0?"Hiç ödeme yapmadı":b.balance<=0&&b.debt>0?"Borcu kapandı":b.payment>0?"Kısmi ödeme yaptı":"Henüz borç kaydı yok";
+  div.innerHTML="<strong>"+escapeHtml(c.name)+"</strong><br><span class='muted'>"+status+"</span><br><span class='balance'>Kalan: "+money(Math.max(0,b.balance))+"</span><br><button class='gray small' onclick='selectCustomer(\""+c.id+"\")'>Hesabı Aç</button>";
+  list.appendChild(div);
+ });
+}
+function escapeHtml(s){
+ return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function selectCustomer(id){
+ selectedId=id;
+ document.getElementById("customerSelect").value=id;
+ renderDetails();
+}
+function renderDetails(){
+ selectedId=document.getElementById("customerSelect").value;
+ const c=customer();
+ const box=document.getElementById("detailBox");
+ if(!c){box.classList.add("hidden");return}
+ box.classList.remove("hidden");
+ const b=totals(c);
+ let html="<p><strong>"+escapeHtml(c.name)+"</strong></p>";
+ html+="<p class='muted'>Telefon: "+escapeHtml(c.phone||"Belirtilmedi")+"</p>";
+ html+="<p>Toplam alışveriş: <b>"+money(b.debt)+"</b></p>";
+ html+="<p>Toplam ödeme: <b>"+money(b.payment)+"</b></p>";
+ html+="<p class='balance'>Kalan borç: "+money(Math.max(0,b.balance))+"</p>";
+ html+="<hr style='border-color:#444'><h3>İşlem geçmişi</h3>";
+ if(!c.transactions.length)html+="Henüz işlem yok.";
+ c.transactions.slice().reverse().forEach(t=>{
+  html+="<div class='customer'>";
+  html+="<b>"+(t.type==="purchase"?"🛍️ Alışveriş":"💵 Ödeme")+"</b> · "+escapeHtml(t.date||"");
+  if(t.type==="purchase"){
+   t.items.forEach(i=>{
+    html+="<p class='muted'>"+escapeHtml(i.name)+" · "+i.qty+" adet × "+money(i.price)+" = "+money(i.qty*i.price)+"</p>";
+   });
+   html+="<b>Toplam: "+money(t.items.reduce((s,i)=>s+i.qty*i.price,0))+"</b>";
+   if(t.note)html+="<p class='muted'>Not: "+escapeHtml(t.note)+"</p>";
+  }else{
+   html+="<p class='balance'>Ödeme: "+money(t.amount)+"</p>";
+   if(t.note)html+="<p class='muted'>Not: "+escapeHtml(t.note)+"</p>";
+  }
+  html+="</div>";
+ });
+ document.getElementById("customerDetails").innerHTML=html;
+}
+function openPurchase(){
+ if(!customer()){alert("Önce müşteri seçin.");return}
+ document.getElementById("purchaseBox").classList.remove("hidden");
+ document.getElementById("paymentBox").classList.add("hidden");
+ document.getElementById("purchaseDate").value=dateToday();
+ document.getElementById("purchaseNote").value="";
+ document.getElementById("products").innerHTML="";
+ addProduct();
+}
+function addProduct(){
+ const div=document.createElement("div");
+ div.className="product";
+ div.innerHTML='<label>Ürün adı</label><input class="pname" placeholder="Örn: Samsung telefon"><div class="productGrid"><div><label>Adet</label><input class="pqty" type="number" min="1" value="1"></div><div><label>Birim fiyat</label><input class="pprice" type="number" min="0" step="0.01" placeholder="TL"></div></div><button class="red small" onclick="this.parentElement.remove();calcPurchase()">Ürünü sil</button>';
+ document.getElementById("products").appendChild(div);
+ div.querySelectorAll("input").forEach(i=>i.addEventListener("input",calcPurchase));
+}
+function calcPurchase(){
+ let total=0;
+ document.querySelectorAll(".product").forEach(p=>{
+  total+=(Number(p.querySelector(".pqty").value)||0)*(Number(p.querySelector(".pprice").value)||0);
+ });
+ document.getElementById("purchaseTotal").textContent=money(total);
+}
+function savePurchase(){
+ const c=customer();if(!c)return;
+ const items=[];
+ document.querySelectorAll(".product").forEach(p=>{
+  const name=p.querySelector(".pname").value.trim();
+  const qty=Number(p.querySelector(".pqty").value);
+  const price=Number(p.querySelector(".pprice").value);
+  if(name&&qty>0&&price>=0)items.push({name,qty,price});
+ });
+ if(!items.length){alert("En az bir ürün adı, adet ve fiyat girin.");return}
+ c.transactions.push({type:"purchase",date:document.getElementById("purchaseDate").value||dateToday(),items,note:document.getElementById("purchaseNote").value.trim()});
+ document.getElementById("purchaseBox").classList.add("hidden");
+ save();renderDetails();
+ alert("Alışveriş kaydedildi.");
+}
+function openPayment(){
+ if(!customer()){alert("Önce müşteri seçin.");return}
+ document.getElementById("paymentBox").classList.remove("hidden");
+ document.getElementById("purchaseBox").classList.add("hidden");
+ document.getElementById("paymentDate").value=dateToday();
+ document.getElementById("paymentAmount").value="";
+ document.getElementById("paymentNote").value="";
+}
+function savePayment(){
+ const c=customer();if(!c)return;
+ const amount=Number(document.getElementById("paymentAmount").value);
+ if(!amount||amount<=0){alert("Geçerli ödeme tutarı girin.");return}
+ if(amount>Math.max(0,totals(c).balance)+0.0001){alert("Ödeme tutarı kalan borçtan fazla olamaz.");return}
+ c.transactions.push({type:"payment",date:document.getElementById("paymentDate").value||dateToday(),amount,note:document.getElementById("paymentNote").value.trim()});
+ document.getElementById("paymentBox").classList.add("hidden");
+ save();renderDetails();
+ alert("Ödeme kaydedildi.");
+}
+function whatsappText(c){
+ const b=totals(c);
+ let lines=[];
+ lines.push("Merhaba "+c.name+",");
+ lines.push("");
+ lines.push("Alışveriş hesap dökümünüz aşağıdadır:");
+ lines.push("");
+ let no=0;
+ c.transactions.forEach(t=>{
+  if(t.type==="purchase"){
+   no++;
+   lines.push("Alışveriş "+no+" ("+t.date+"):");
+   t.items.forEach(i=>{
+    lines.push("- "+i.name+" | "+i.qty+" adet x "+money(i.price)+" = "+money(i.qty*i.price));
+   });
+   lines.push("Alışveriş toplamı: "+money(t.items.reduce((s,i)=>s+i.qty*i.price,0)));
+   if(t.note)lines.push("Not: "+t.note);
+   lines.push("");
+  }
+ });
+ lines.push("Toplam alışveriş / borç: "+money(b.debt));
+ lines.push("Yapılan toplam ödeme: "+money(b.payment));
+ lines.push("Kalan borç: "+money(Math.max(0,b.balance)));
+ lines.push("");
+ lines.push("Bilgilerinizi kontrol etmenizi rica ederiz. Teşekkür ederiz.");
+ return lines.join("\n");
+}
+function sendWhatsApp(){
+ const c=customer();if(!c)return;
+ if(!c.phone){alert("Bu müşterinin telefon numarası kayıtlı değil.");return}
+ const phone=c.phone.replace(/\D/g,"").replace(/^0/,"90");
+ const text=encodeURIComponent(whatsappText(c));
+ window.open("https://wa.me/"+phone+"?text="+text,"_blank");
+}
+function backup(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="borc-defterim-yedek.json";a.click();
+ URL.revokeObjectURL(url);
+}
+function restoreBackup(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(!Array.isArray(data.customers))throw new Error();
+   if(!confirm("Mevcut kayıtlar yedek dosyasıyla değiştirilsin mi?"))return;
+   db=data;selectedId=null;save();renderDetails();alert("Yedek yüklendi.");
+  }catch(e){alert("Yedek dosyası okunamadı.");}
+ };
+ reader.readAsText(file);
+}
+render();
+</script>
+</body>
+</html>
