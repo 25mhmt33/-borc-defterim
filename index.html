@@ -188,14 +188,7 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 <button class="btn-blue" style="width:100%;margin-top:9px" onclick="sendWhatsApp()">📲 WhatsApp Yolla</button>
 <div class="row" style="margin-top:8px"><button class="btn-gray" onclick="editCustomer()">Düzenle</button><button class="btn-gray" onclick="deleteCustomer()">Cari Sil</button></div>
 <label style="display:block;margin-top:12px">Grup</label><select id="detailGroup" onchange="ch
-                                                              } catch (error) {
-      lastError = error;
-    }
-  }
-  throw new Error('Supabase kütüphanesi yüklenemedi. İnternet/CDN erişimini kontrol et. ' + (lastError?.message || ''));
-})();
-</script>
-<script>
+                                                          <script>
 const SUPABASE_URL="https://zecvfcoxultelzkwsnfb.supabase.co";
 const SUPABASE_KEY="sb_publishable_0i4dpbxpUkKjC02tHK5Grg_4IBwlfnt";
 let cloudClient=null,cloudUser=null,cloudTimer=null,cloudBusy=false;
@@ -234,16 +227,40 @@ async function forgotPasswordCloud(){
  if(!email){cloudMessage('Şifre yenilemek için önce e-posta adresini yaz.');document.getElementById('authEmail').focus();return}
  if(!cloudClient){cloudMessage('Bulut bağlantısı henüz hazır değil. Biraz sonra tekrar dene.');return}
  cloudMessage('Şifre yenileme e-postası gönderiliyor...');
- try{const redirectTo=window.location.origin+window.location.pathname;const {error}=await cloudClient.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;cloudMessage('Şifre yenileme bağlantısı gönderildi. Gelen kutunu ve Spam klasörünü kontrol et.')}catch(e){cloudMessage('Şifre yenileme gönderilemedi: '+(e.message||'Beklenmeyen hata'))}
+ try{const redirectTo=window.location.href.split('#')[0].split('?')[0];const {error}=await cloudClient.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;cloudMessage('Şifre yenileme bağlantısı gönderildi. Gelen kutunu ve Spam klasörünü kontrol et.')}catch(e){cloudMessage('Şifre yenileme gönderilemedi: '+(e.message||'Beklenmeyen hata'))}
 }
-async function saveNewPasswordCloud(){let p=document.getElementById('newPassword').value,p2=document.getElementById('newPasswordAgain').value,box=document.getElementById('passwordResetState');if(p.length<6){box.textContent='Şifre en az 6 karakter olmalı.';return}if(p!==p2){box.textContent='Şifreler aynı değil.';return}if(!cloudClient){box.textContent='Bağlantı kurulamadı.';return}box.textContent='Şifre güncelleniyor...';try{let {error}=await cloudClient.auth.updateUser({password:p});if(error)throw error;box.textContent='Şifren başarıyla değiştirildi. Giriş ekranına dönüyorsun.';setTimeout(()=>{document.getElementById('passwordResetGate').style.display='none';document.getElementById('authGate').style.display='flex';cloudMessage('Yeni şifrenle giriş yapabilirsin.');cloudClient.auth.signOut()},1200)}catch(e){box.textContent='Şifre değiştirilemedi: '+(e.message||e)}}
+async function saveNewPasswordCloud(){
+ const p=document.getElementById('newPassword').value;
+ const p2=document.getElementById('newPasswordAgain').value;
+ const box=document.getElementById('passwordResetState');
+ if(p.length<6){box.textContent='Şifre en az 6 karakter olmalı.';return}
+ if(p!==p2){box.textContent='Şifreler aynı değil.';return}
+ if(!cloudClient){box.textContent='Supabase bağlantısı kurulamadı. Sayfayı yenileyip bağlantıyı tekrar dene.';return}
+ box.textContent='Şifre güncelleniyor...';
+ try{
+  const {error}=await withCloudTimeout(cloudClient.auth.updateUser({password:p}),'Şifre güncelleme',15000);
+  if(error)throw error;
+  box.textContent='Şifren başarıyla değiştirildi. Şimdi yeni şifrenle giriş yapabilirsin.';
+  await cloudClient.auth.signOut();
+  cloudUser=null;
+  document.getElementById('passwordResetGate').style.display='none';
+  document.getElementById('authGate').style.display='flex';
+  cloudMessage('Şifren yenilendi. Yeni şifrenle giriş yap.');
+ }catch(e){box.textContent='Şifre değiştirilemedi: '+(e.message||e)}
+}
 async function activateCloud(user){
  cloudUser=user;cloudMessage('Hesabın ve kayıtların kontrol ediliyor...');
  try{
+  const localBefore = loadDB();
   const {data,error}=await withCloudTimeout(cloudClient.from('app_data').select('data').eq('owner_id',user.id).maybeSingle(),'Bulut kayıtları kontrolü',15000);if(error)throw error;
-  if(data&&data.data){db={customers:Array.isArray(data.data.customers)?data.data.customers:[],groups:Array.isArray(data.data.groups)?data.data.groups:[]};localStorage.setItem(KEY,JSON.stringify(db))}
-  else if(user.id===ADMIN_UID){await saveCloud()}
-  else{db={customers:[],groups:[]};localStorage.setItem(KEY,JSON.stringify(db));await saveCloud()}
+  const remoteData = data && data.data ? data.data : {customers:[],groups:[]};
+  db = mergeData(localBefore, remoteData);
+  localStorage.setItem(KEY,JSON.stringify(db));
+  // İlk bağlantıda cihazdaki kayıtları buluta da aktar.
+  await withCloudTimeout(
+    cloudClient.from('app_data').upsert({owner_id:user.id,data:db,updated_at:new Date().toISOString()},{onConflict:'owner_id'}),
+    'Buluta kayıt gönderme',15000
+  ).then(({error})=>{if(error)throw error});
   refreshAll();document.getElementById('authGate').style.display='none';
   let role='Kullanıcı';
   try{const profileResult=await cloudClient.from('profiles').select('role').eq('id',user.id).maybeSingle();if(!profileResult.error&&profileResult.data?.role==='admin')role='Yönetici'}catch(profileErr){console.warn('Profil rolü okunamadı:',profileErr)}
@@ -254,13 +271,20 @@ async function logoutCloud(){if(!cloudClient)return;await cloudClient.auth.signO
 async function initCloud(){
  try{
   if(!window.supabase?.createClient)throw new Error('Supabase kütüphanesi yüklenemedi.');
-  cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  const {data,error}=await withCloudTimeout(cloudClient.auth.getSession(),'Supabase oturum kontrolü',12000);if(error)throw error;
-  if(data.session)await activateCloud(data.session.user);else cloudMessage('☁ Bağlantı hazır. E-posta ve şifrenle giriş yap veya yeni üye ol.');
+  cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+  // Şifre kurtarma olayı, oturum kontrolü tamamlanmadan önce dinlenmeye başlanır.
   cloudClient.auth.onAuthStateChange((event,session)=>{
    if(event==='SIGNED_OUT'){cloudUser=null;document.getElementById('authGate').style.display='flex';}
    if(event==='PASSWORD_RECOVERY'){document.getElementById('authGate').style.display='none';document.getElementById('passwordResetGate').style.display='flex';document.getElementById('passwordResetState').textContent='Yeni şifreni belirle.';}
   });
+  const {data,error}=await withCloudTimeout(cloudClient.auth.getSession(),'Supabase oturum kontrolü',12000);if(error)throw error;
+  if(data.session)await activateCloud(data.session.user);
+  else if(location.hash.includes('type=recovery')){
+    document.getElementById('authGate').style.display='none';
+    document.getElementById('passwordResetGate').style.display='flex';
+    document.getElementById('passwordResetState').textContent='Yeni şifreni belirle.';
+    cloudMessage('Şifre yenileme bağlantısı açıldı.');
+  } else cloudMessage('☁ Supabase bağlantısı hazır. E-posta ve şifrenle giriş yap veya yeni üye ol.');
  }catch(e){cloudMessage('Bulut bağlantısı kurulamadı: '+(e.message||e)+' Sayfayı yenileyip tekrar dene.');}
 }
 function money(n){return new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(Number(n)||0)}
@@ -298,6 +322,4 @@ function deleteCustomer(){if(!confirm('Bu cariyi ve tüm hareketlerini silmek is
 function openPurchase(){document.getElementById('purchaseDate').value=today();document.getElementById('purchaseNote').value='';document.getElementById('items').innerHTML='';addItem();showPage('purchaseForm')}
 function addItem(){let d=document.createElement('div');d.className='itemrow';d.innerHTML='<input class="iname" placeholder="Ürün adı"><input class="iqty" type="number" min="1" value="1"><input class="iprice" type="number" min="0" step=".01" placeholder="Fiyat"><button class="btn-pink" onclick="this.parentElement.remove()">×</button>';document.getElementById('items').appendChild(d)}
 function savePurchase(){let items=[];for(let r of document.querySelectorAll('#items .itemrow')){let name=r.querySelector('.iname').value.trim(),qty=+r.querySelector('.iqty').value,price=+r.querySelector('.iprice').value;if(!name||qty<=0||price<0||!Number.isFinite(price)){alert('Ürün, adet ve fiyatı kontrol edin.');return}items.push({name,qty,price})}if(!items.length){alert('En az bir ürün ekleyin.');return}getCustomer().transactions.push({type:'purchase',date:document.getElementById('purchaseDate').value||today(),items,note:document.getElementById('purchaseNote').value.trim()});saveDB();showPage('detail')}
-function openPayment(){document.getElementById('paymentDate').value=today();document.getElementById('paymentAmount').value='';document.getElementById('paymentNote').value='';showPage('paymentForm')}
-function savePayment(){let a=+document.getElementById('paymentAmount').value,t=totals(getCustomer());if(!Number.isFinite(a)||a<=0){alert('Geçerli tutar girin.');return}if(a>t.remaining){alert('Ödeme kalan borçtan fazla olamaz. Kalan: '+money(t.remaining));return}getCustomer().transactions.push({type:'payment',date:document.getElementById('paymentDate').value||today(),amount:a,note:document.getElementById('paymentNote').value.trim()});saveDB();showPage('detail')}
-function normalizePhone(p){let n=String(p||'').replac
+function openPayment(){document.getElementById('paymentDate').value=today();document.getElementById('paymentAmount').value='';document.getElementB
