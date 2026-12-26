@@ -183,7 +183,20 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 <section id="detail" class="page">
 <button class="btn-gray back" onclick="showPage('cari')">← Cari Liste</button>
 <div class="panel"><h2 id="detailName"></h2><div class="muted" id="detailPhone"></div>
-<div class="d<script>
+<div class="d        new Promise(function (_, reject) { timer = setTimeout(function () { reject(new Error('Modül yükleme zaman aşımı')); }, 15000); })
+      ]);
+      clearTimeout(timer);
+      var api = (mod && typeof mod.createClient === 'function') ? mod :
+        (mod && mod.default && typeof mod.default.createClient === 'function' ? mod.default : null);
+      if (!api) throw new Error('Modülde createClient bulunamadı.');
+      window.supabase = api;
+      return api;
+    } catch (e) { clearTimeout(timer); lastError = e; }
+  }
+  throw new Error('Supabase kütüphanesi yüklenemedi. İnternet veya CDN erişimini kontrol et. ' + (lastError && lastError.message ? lastError.message : ''));
+})();
+</script>
+<script>
 const SUPABASE_URL="https://zecvfcoxultelzkwsnfb.supabase.co";
 const SUPABASE_KEY="sb_publishable_0i4dpbxpUkKjC02tHK5Grg_4IBwlfnt";
 let cloudClient=null,cloudUser=null,cloudTimer=null,cloudBusy=false;
@@ -241,29 +254,4 @@ function changeCustomerGroup(v){let c=getCustomer();if(c){c.group=v;saveDB()}}
 function deleteCustomer(){if(!confirm('Bu cariyi ve tüm hareketlerini silmek istiyor musunuz?'))return;db.customers=db.customers.filter(c=>c.id!==currentId);currentId=null;saveDB();showPage('cari')}
 function openPurchase(){document.getElementById('purchaseDate').value=today();document.getElementById('purchaseNote').value='';document.getElementById('items').innerHTML='';addItem();showPage('purchaseForm')}
 function addItem(){let d=document.createElement('div');d.className='itemrow';d.innerHTML='<input class="iname" placeholder="Ürün adı"><input class="iqty" type="number" min="1" value="1"><input class="iprice" type="number" min="0" step=".01" placeholder="Fiyat"><button class="btn-pink" onclick="this.parentElement.remove()">×</button>';document.getElementById('items').appendChild(d)}
-function savePurchase(){let items=[];for(let r of document.querySelectorAll('#items .itemrow')){let name=r.querySelector('.iname').value.trim(),qty=+r.querySelector('.iqty').value,price=+r.querySelector('.iprice').value;if(!name||qty<=0||price<0||!Number.isFinite(price)){alert('Ürün, adet ve fiyatı kontrol edin.');return}items.push({name,qty,price})}if(!items.length){alert('En az bir ürün ekleyin.');return}getCustomer().transactions.push({type:'purchase',date:document.getElementById('purchaseDate').value||today(),items,note:document.getElementById('purchaseNote').value.trim()});saveDB();showPage('detail')}
-function openPayment(){document.getElementById('paymentDate').value=today();document.getElementById('paymentAmount').value='';document.getElementById('paymentNote').value='';showPage('paymentForm')}
-function savePayment(){let a=+document.getElementById('paymentAmount').value,t=totals(getCustomer());if(!Number.isFinite(a)||a<=0){alert('Geçerli tutar girin.');return}if(a>t.remaining){alert('Ödeme kalan borçtan fazla olamaz. Kalan: '+money(t.remaining));return}getCustomer().transactions.push({type:'payment',date:document.getElementById('paymentDate').value||today(),amount:a,note:document.getElementById('paymentNote').value.trim()});saveDB();showPage('detail')}
-function normalizePhone(p){let n=String(p||'').replace(/\D/g,'');if(n.startsWith('0'))n=n.slice(1);if(n.length===10&&n.startsWith('5'))n='90'+n;return n}
-function sendWhatsApp(){let c=getCustomer(),t=totals(c),phone=normalizePhone(c.phone);if(!phone){alert('Önce müşterinin telefonunu ekleyin.');return}let lines=['BORÇ HESAP DÖKÜMÜ','Müşteri: '+c.name,''];[...(c.transactions||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{if(x.type==='purchase'){lines.push('Tarih: '+x.date);(x.items||[]).forEach(i=>lines.push(i.name+' | '+i.qty+' adet x '+money(i.price)+' = '+money(i.qty*i.price)));lines.push('Alışveriş toplamı: '+money(itemTotal(x)));if(x.note)lines.push('Not: '+x.note);lines.push('')}else lines.push('Ödeme ('+x.date+'): '+money(x.amount))});lines.push('----------------','Toplam borç: '+money(t.given),'Toplam ödenen: '+money(t.paid),'KALAN: '+money(t.remaining));window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(lines.join('\n')),'_blank')}
-function support(){window.open('https://wa.me/905374218552?text='+encodeURIComponent('Merhaba, Borç Defterim uygulaması için destek almak istiyorum.'),'_blank')}
-function openTransaction(){if(!db.customers.length){alert('Önce müşteri ekleyin.');return}showPage('quickMove')}
-function quickPurchase(){currentId=document.getElementById('moveCustomer').value;openPurchase()}
-function quickPayment(){currentId=document.getElementById('moveCustomer').value;openPayment()}
-function downloadBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='borc-defterim-yedek-'+today()+'.json';a.click();URL.revokeObjectURL(url)}
-function restoreBackup(){let f=document.getElementById('restoreFile').files[0];if(!f){alert('Önce yedek dosyası seçin.');return}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.customers))throw 0;if(!confirm('Mevcut kayıtlar yedekle değiştirilecek. Devam edilsin mi?'))return;db=x;if(!Array.isArray(db.groups))db.groups=[];saveDB();showPage('dashboard');alert('Yedek geri yüklendi.')}catch(e){alert('Yedek dosyası geçersiz.')}};r.readAsText(f)}
-function showPinGate(){let gate=document.getElementById('pinGate');if(!gate)return;gate.style.display='flex';document.getElementById('pinEntry').value='';document.getElementById('pinError').textContent='Uygulamaya devam etmek için 4 haneli PIN kodunu gir.';setTimeout(()=>document.getElementById('pinEntry').focus(),100)}
-function unlockWithPin(){let saved=localStorage.getItem('borc_pin'),entered=document.getElementById('pinEntry').value;if(!saved){document.getElementById('pinGate').style.display='none';return}if(!/^\d{4}$/.test(entered)||entered!==saved){document.getElementById('pinError').textContent='PIN yanlış. Tekrar dene.';document.getElementById('pinEntry').value='';return}document.getElementById('pinGate').style.display='none';document.getElementById('pinError').textContent=''}
-function pinSetup(){let p=prompt('Uygulama için 4 haneli PIN belirle. Kaldırmak için boş bırak:');if(p===null)return;if(p&&!/^\d{4}$/.test(p)){alert('PIN tam 4 rakam olmalı.');return}if(p){localStorage.setItem('borc_pin',p);alert('4 haneli uygulama kilidi etkinleştirildi.');showPinGate()}else{localStorage.removeItem('borc_pin');document.getElementById('pinGate').style.display='none';alert('Uygulama PIN kilidi kaldırıldı.')}}
-function themeToggle(){document.body.classList.toggle('light');localStorage.setItem('borc_theme',document.body.classList.contains('light')?'light':'dark')}
-function fontToggle(){document.body.style.fontSize=document.body.style.fontSize==='17px'?'':'17px'}
-// Alt menü: Her sekme kendi tıklama olayını doğrudan çalıştırır.
-document.querySelectorAll('.bottom .navbtn').forEach(button=>{
-button.addEventListener('click',function(){showPage(this.dataset.page);});
-});
-if(localStorage.getItem('borc_theme')==='light')document.body.classList.add('light');
-withCloudTimeout(window.__supabaseReady,'Supabase kütüphanesi yükleme',22000).then(()=>initCloud()).catch(e=>cloudMessage('Bağlantı kurulamadı: '+(e.message||e)));
-try{refreshAll()}catch(e){console.error('Ekran yükleme hatası:',e);cloudMessage('Ekran yükleme hatası: '+(e.message||e))}
-</script>
-</body>
-</html>
+function savePurchase(){let items=[];for(let r of document.querySelectorAll('#items .itemrow')){let name=r.querySelector('.iname').value.trim(),qty=+r.querySelector('.iqty').value,price=+r.querySelector('.iprice').value;if(!name||qty<=0||price<0||!Number.isFinite(price)){alert('Ürün, adet ve fiyatı kontrol edin.');return}items.push({name,qty,price})}if(!items.length){alert('En az bir ürün ekleyin.');return}getCustomer().transactions.push({type:'purchase',date:document.getElementById('purchaseDate').value||today(),items,note:document.getElementById('purchaseNote').value.trim()});saveDB();showP
