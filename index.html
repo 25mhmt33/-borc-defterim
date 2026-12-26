@@ -212,58 +212,7 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 <button type="button" class="navbtn" data-page="reports" onclick="showPage('reports')"><span class="ico">◔</span>Raporlar</button>
 <button type="button" class="navbtn" data-page="groups" onclick="showPage('groups')"><span class="ico">▤</span>Gruplar</button>
 </nav>
-<script>
-// Supabase UMD kitaplığını klasik script olarak yükle; module import gerektirmez.
-window.__supabaseReady = new Promise((resolve, reject) => {
-  const sources = [
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
-    'https://unpkg.com/@supabase/supabase-js@2'
-  ];
-  let index = 0;
-  const timeoutMs = 15000;
-  function loadNext() {
-    if (window.supabase && typeof window.supabase.createClient === 'function') {
-      resolve(window.supabase);
-      return;
-    }
-    if (index >= sources.length) {
-      reject(new Error('Supabase kütüphanesi yüklenemedi. İnternet bağlantısını veya CDN erişimini kontrol et.'));
-      return;
-    }
-    const script = document.createElement('script');
-    const source = sources[index++];
-    let finished = false;
-    const timer = setTimeout(() => {
-      if (finished) return;
-      finished = true;
-      script.remove();
-      loadNext();
-    }, timeoutMs);
-    script.src = source;
-    script.async = true;
-    script.onload = () => {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timer);
-      if (window.supabase && typeof window.supabase.createClient === 'function') {
-        resolve(window.supabase);
-      } else {
-        script.remove();
-        loadNext();
-      }
-    };
-    script.onerror = () => {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timer);
-      script.remove();
-      loadNext();
-    };
-    document.head.appendChild(script);
-  }
-  loadNext();
-});
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://zecvfcoxultelzkwsnfb.supabase.co";
 const SUPABASE_KEY="sb_publishable_0i4dpbxpUkKjC02tHK5Grg_4IBwlfnt";
@@ -382,7 +331,11 @@ function themeToggle(){document.body.classList.toggle('light');localStorage.setI
 function fontToggle(){document.body.style.fontSize=document.body.style.fontSize==='17px'?'':'17px'}
 // Alt menü sekmeleri inline showPage olaylarıyla çalışır.
 if(localStorage.getItem('borc_theme')==='light')document.body.classList.add('light');
-withCloudTimeout(window.__supabaseReady,'Supabase kütüphanesi yükleme',26000).then(()=>initCloud()).catch(e=>cloudMessage('Bağlantı kurulamadı: '+(e.message||e)+' Sayfayı yenileyip tekrar dene.'));
+if(window.supabase && typeof window.supabase.createClient === 'function'){
+  initCloud();
+}else{
+  cloudMessage('Supabase kütüphanesi yüklenemedi. Sayfayı yenileyip tekrar dene.');
+}
 try{refreshAll()}catch(e){console.error('Ekran yükleme hatası:',e);cloudMessage('Ekran yükleme hatası: '+(e.message||e))}
 </script>
 </body>
