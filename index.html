@@ -67,11 +67,32 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 <label>E-posta</label><input id="authEmail" type="email" autocomplete="username" placeholder="E-posta adresin">
 <label>Şifre</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Şifren" onkeydown="if(event.key==='Enter')loginCloud()">
 <button class="btn-blue" onclick="loginCloud()">Giriş Yap</button>
+<div class="panel" style="margin:10px 0;padding:12px">
+<strong>Üyelik ve kullanım koşulları</strong>
+<p style="margin:7px 0">İlk 15 gün ücretsiz deneme. Deneme sonrasında yıllık abonelik bedeli 1.000 TL olarak planlanmıştır.</p>
+<button type="button" class="btn-gray" onclick="openMembershipRules()">Üyelik Kurallarını Oku</button>
+<label style="display:flex;gap:9px;align-items:flex-start;margin-top:10px;line-height:1.45"><input id="membershipAccept" type="checkbox" style="width:20px;height:20px;flex:none;margin:0"> <span>Üyelik ve kullanım kurallarını, gizlilik açıklamasını ve deneme sonrası yıllık 1.000 TL ücret bilgisini okudum, kabul ediyorum.</span></label>
+</div>
 <button class="btn-green" onclick="registerCloud()">Yeni Üye Ol</button>
 <button class="btn-gray" onclick="forgotPasswordCloud()">Şifremi Unuttum</button>
 <p class="muted" style="margin:10px 0 0">İlk kez kullanıyorsan e-posta ve şifrenle üye ol. Her üyenin kayıtları kendi hesabında saklanır.</p>
-<div id="cloudState">Bağlantı hazırlanıyor...</div>
+<div id="cloudState">Supabase bağlantısı yükleniyor...</div>
 </div>
+</div>
+
+<div id="membershipRules" style="display:none;position:fixed;inset:0;z-index:22000;background:#20272dee;align-items:center;justify-content:center;padding:16px">
+ <div class="authbox" style="width:min(520px,100%);max-height:88vh;overflow:auto;background:#485159;border:1px solid #69737b;border-radius:18px;padding:20px">
+  <h2>Üyelik ve Kullanım Kuralları</h2>
+  <p><b>1. Deneme süresi:</b> Yeni üyeler için 15 günlük ücretsiz deneme süresi sunulması planlanmaktadır. Deneme başlangıcı ve bitişi, gerçek abonelik sistemi etkinleştirildiğinde Google Play tarafından yönetilecektir.</p>
+  <p><b>2. Ücret:</b> Ücretsiz deneme sonrasında yıllık abonelik bedeli 1.000 TL'dir. Ücretli abonelik ve otomatik yenileme, ödeme ekranında açıkça gösterilip kullanıcı onayladıktan sonra Google Play üzerinden başlatılacaktır. Şu an bu HTML sürümünde Google Play ödeme/abonelik doğrulaması etkin değildir; bu ekrandaki kabul tek başına ücret veya abonelik başlatmaz.</p>
+  <p><b>3. İptal:</b> Google Play aboneliği etkinleştirildiğinde iptal ve yenileme işlemleri Google Play hesabının Abonelikler bölümünden yapılır. İptal, geçerli dönemin sonuna kadar erişimi kendiliğinden kesmeyebilir.</p>
+  <p><b>4. Hesap güvenliği:</b> Kullanıcı e-posta ve şifresini korumalı, hesabını başkalarıyla paylaşmamalıdır. Şüpheli erişim fark edildiğinde şifre yenilenmelidir.</p>
+  <p><b>5. Kayıtlar:</b> Kullanıcı girdiği müşteri, borç, tahsilat ve notların doğruluğundan sorumludur. Önemli kayıtlar düzenli olarak cihaz yedeğiyle saklanmalıdır.</p>
+  <p><b>6. Gizlilik:</b> Kayıtlar kullanıcı hesabıyla ilişkilendirilerek bulut hizmetinde saklanabilir. Kullanıcı, müşterilerine ait kişisel verileri hukuka uygun şekilde girmeli ve korumalıdır. Uygulama, bu sürümde otomatik Google Drive yedeği yaptığını taahhüt etmez.</p>
+  <p><b>7. Kullanım:</b> Uygulama yasal amaçlarla kullanılmalıdır. Kullanıcı başkasının hesabına veya verilerine yetkisiz erişmeye çalışmamalıdır.</p>
+  <p><b>8. Hizmet ve destek:</b> İnternet, e-posta sağlayıcısı veya bulut hizmetindeki kesintiler erişimi etkileyebilir. Yerel cihaz yedeği alınması önerilir.</p>
+  <button class="btn-blue" onclick="closeMembershipRules()">Kapat</button>
+ </div>
 </div>
 <div id="passwordResetGate" style="display:none;position:fixed;inset:0;z-index:21000;background:#20272ddd;align-items:center;justify-content:center;padding:18px">
 <div class="authbox" style="width:min(420px,100%);background:#485159;border:1px solid #69737b;border-radius:18px;padding:22px;box-shadow:0 15px 50px #0008">
@@ -167,56 +188,47 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 <div class="row" style="margin-top:12px"><button class="btn-blue" onclick="openPurchase()">＋ Borç Ekle</button><button class="btn-green" onclick="openPayment()">₺ Ödeme Al</button></div>
 <button class="btn-blue" style="width:100%;margin-top:9px" onclick="sendWhatsApp()">📲 WhatsApp Yolla</button>
 <div class="row" style="margin-top:8px"><button class="btn-gray" onclick="editCustomer()">Düzenle</button><button class="btn-gray" onclick="deleteCustomer()">Cari Sil</button></div>
-<label style="display:block;margin-top:12px">Grup</label><select id="detailGroup" onchange="changeCustomerGroup(this.value)"><option value="">Grup seçilmedi</option></select>
-</div>
-<div class="panel"><h3>Hareket Detayları</h3><div id="history"></div></div>
-</section>
-<section id="purchaseForm" class="page">
-<button class="btn-gray back" onclick="showPage('detail')">← Geri</button><div class="panel"><h2>Borç / Alışveriş Ekle</h2>
-<label>Tarih</label><input id="purchaseDate" type="date"><div id="items"></div><button class="btn-gray" style="width:100%" onclick="addItem()">＋ Ürün satırı ekle</button>
-<label style="display:block;margin-top:12px">Not</label><textarea id="purchaseNote" rows="2"></textarea><button class="btn-blue" style="width:100%" onclick="savePurchase()">Kaydet</button></div>
-</section>
-<section id="paymentForm" class="page">
-<button class="btn-gray back" onclick="showPage('detail')">← Geri</button><div class="panel"><h2>Ödeme Al</h2>
-<label>Tarih</label><input id="paymentDate" type="date"><label>Tutar (TL)</label><input id="paymentAmount" type="number" min=".01" step=".01" placeholder="Ödeme tutarı">
-<label>Not</label><textarea id="paymentNote" rows="2"></textarea><button class="btn-green" style="width:100%" onclick="savePayment()">Ödemeyi Kaydet</button></div>
-</section>
-<section id="quickMove" class="page">
-<button class="btn-gray back" onclick="showPage('dashboard')">← Geri</button><div class="panel"><h2>Hareket Ekle</h2><label>Müşteri</label><select id="moveCustomer"></select><div class="row"><button class="btn-blue" onclick="quickPurchase()">Borç Ekle</button><button class="btn-green" onclick="quickPayment()">Ödeme Al</button></div></div>
-</section>
-</main>
-<nav class="bottom">
-<button type="button" class="navbtn active" data-page="cari" onclick="showPage('cari')"><span class="ico">👥</span>Cari Liste</button>
-<button type="button" class="navbtn" data-page="balances" onclick="showPage('balances')"><span class="ico">▤</span>Bakiyeler</button>
-<button type="button" class="navbtn" data-page="movements" onclick="showPage('movements')"><span class="ico">☷</span>Hareketler</button>
-<button type="button" class="navbtn" data-page="reports" onclick="showPage('reports')"><span class="ico">◔</span>Raporlar</button>
-<button type="button" class="navbtn" data-page="groups" onclick="showPage('groups')"><span class="ico">▤</span>Gruplar</button>
-</nav>
+<label style="display:block;margin-top:12px">Grup</label><select id="detailGroup" onchan
+                                                             lse;
+    const timer = setTimeout(() => { if (!settled) { settled = true; script.remove(); loadNext(); } }, 6500);
+    script.src = urls[index++];
+    script.async = true;
+    script.onload = () => {
+      if (settled || finished) return;
+      settled = true; clearTimeout(timer);
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        finished = true; clearTimeout(overall); resolve();
+      } else loadNext();
+    };
+    script.onerror = () => { if (settled) return; settled = true; clearTimeout(timer); script.remove(); loadNext(); };
+    document.head.appendChild(script);
+  };
+  loadNext();
+});
+</script>
 <script>
-// Supabase kutuphanesini iki CDN adresinden sirayla yukle.
-window.__supabaseReady = new Promise((resolve, reject) => {
-const urls = [
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
-'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
-];
-let index = 0;
-const loadNext = () => {
-if (index >= urls.length) { reject(new Error('Supabase kutuphanesi yuklenemedi. Internet veya CDN erisimini kontrol et.')); return; }
-const script = document.createElement('script');
-script.src = urls[index++];
-script.onload = () => {
-if (windo
-    c.id),c));let groups=[...new Set([...(remote.groups||[]),...(local.groups||[])])];return {customers:[...byId.values()],groups}}
+const SUPABASE_URL="https://zecvfcoxultelzkwsnfb.supabase.co";
+const SUPABASE_KEY="sb_publishable_0i4dpbxpUkKjC02tHK5Grg_4IBwlfnt";
+let cloudClient=null,cloudUser=null,cloudTimer=null,cloudBusy=false;
+const KEY='borc_defterim_v1';
+let db=loadDB(),currentId=null,editingId=null,cariFilter='all',balanceFilter='all',moveFilter='all',sortMode='debt';
+if(!Array.isArray(db.groups))db.groups=[];
+function loadDB(){try{let x=JSON.parse(localStorage.getItem(KEY)||'{"customers":[]}');if(!Array.isArray(x.customers))x={customers:[]};return x}catch(e){return {customers:[],groups:[]}}}
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));refreshAll();scheduleCloudSave()}
+function cloudMessage(t){let e=document.getElementById('cloudState');if(e)e.textContent=t}
+function openMembershipRules(){document.getElementById('membershipRules').style.display='flex'}
+function closeMembershipRules(){document.getElementById('membershipRules').style.display='none'}
+function mergeData(local,remote){let byId=new Map();(remote.customers||[]).forEach(c=>byId.set(String(c.id),c));(local.customers||[]).forEach(c=>byId.set(String(c.id),c));let groups=[...new Set([...(remote.groups||[]),...(local.groups||[])])];return {customers:[...byId.values()],groups}}
 function scheduleCloudSave(){if(!cloudUser||!cloudClient)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(saveCloud,900)}
 async function saveCloud(){if(!cloudUser||!cloudClient||cloudBusy)return;cloudBusy=true;cloudMessage('Buluta kaydediliyor...');try{let {error}=await cloudClient.from('app_data').upsert({owner_id:cloudUser.id,data:db,updated_at:new Date().toISOString()},{onConflict:'owner_id'});if(error)throw error;cloudMessage('☁ Buluta kaydedildi');}catch(e){cloudMessage('Bulut kaydı başarısız: '+(e.message||e));}finally{cloudBusy=false}}
 const ADMIN_UID='2f57903e-0b02-4314-86fd-acd30aacf7aa';
 async function loginCloud(){let email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!email||!password){cloudMessage('E-posta ve şifre gir.');return}if(!cloudClient){cloudMessage('Bağlantı kurulamadı. İnternetini kontrol et.');return}cloudMessage('Giriş yapılıyor...');let {data,error}=await cloudClient.auth.signInWithPassword({email,password});if(error){cloudMessage('Giriş hatası: '+error.message);return}await activateCloud(data.user)}
-async function registerCloud(){let email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!email||!password){cloudMessage('Üye olmak için e-posta ve şifre gir.');return}if(password.length<6){cloudMessage('Şifre en az 6 karakter olmalı. Harf ve rakam kullanabilirsin.');return}if(!cloudClient){cloudMessage('Bağlantı kurulamadı. İnternetini kontrol et.');return}cloudMessage('Üyelik oluşturuluyor...');let {data,error}=await cloudClient.auth.signUp({email,password});if(error){cloudMessage('Üyelik hatası: '+error.message);return}if(data.session&&data.user){await activateCloud(data.user)}else{cloudMessage('Üyelik isteği oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, sonra bu ekrandan giriş yap. E-posta gelmezse Spam klasörünü kontrol et.')}}
-async function forgotPasswordCloud(){let email=document.getElementById('authEmail').value.trim();if(!email){cloudMessage('Şifre yenileme bağlantısı için önce e-posta adresini yaz.');document.getElementById('authEmail').focus();return}if(!cloudClient){cloudMessage('Bağlantı henüz kurulmadı. Biraz bekleyip tekrar dene.');return}cloudMessage('Şifre yenileme e-postası gönderiliyor...');try{let redirectTo='https://25mhmt33.github.io/-borc-defterim/';let {error}=await cloudClient.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;cloudMessage('Şifre yenileme bağlantısı e-posta adresine gönderildi. Gelen kutunu ve Spam klasörünü kontrol et.')}catch(e){cloudMessage((/rate limit|email rate limit/i.test(e.message||String(e)))?'E-posta gönderim sınırına ulaşıldı. Bir süre bekle veya Supabase için özel SMTP (Resend) ayarla. Şifre sıfırlama bağlantısı GitHub Pages adresine yönlendirilecek.':'Şifre yenileme hatası: '+(e.message||e))}}
+async function registerCloud(){let accepted=document.getElementById('membershipAccept');if(!accepted||!accepted.checked){cloudMessage('Üye olmak için önce üyelik kurallarını okuyup kabul et.');return}let email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!email||!password){cloudMessage('Üye olmak için e-posta ve şifre gir.');return}if(password.length<6){cloudMessage('Şifre en az 6 karakter olmalı. Harf ve rakam kullanabilirsin.');return}if(!cloudClient){cloudMessage('Bağlantı kurulamadı. İnternetini kontrol et.');return}cloudMessage('Üyelik oluşturuluyor...');let {data,error}=await cloudClient.auth.signUp({email,password});if(error){cloudMessage('Üyelik hatası: '+error.message);return}if(data.session&&data.user){await activateCloud(data.user)}else{cloudMessage('Üyelik isteği oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, sonra bu ekrandan giriş yap. E-posta gelmezse Spam klasörünü kontrol et.')}}
+async function forgotPasswordCloud(){let email=document.getElementById('authEmail').value.trim();if(!email){cloudMessage('Şifre yenileme bağlantısı için önce e-posta adresini yaz.');document.getElementById('authEmail').focus();return}if(!cloudClient){cloudMessage('Bağlantı henüz kurulmadı. Biraz bekleyip tekrar dene.');return}cloudMessage('Şifre yenileme e-postası gönderiliyor...');try{let redirectTo='https://25mhmt33.github.io/-borc-defterim/';let {error}=await cloudClient.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;cloudMessage('Şifre yenileme bağlantısı e-posta adresine gönderildi. Gelen kutunu ve Spam klasörünü kontrol et.')}catch(e){cloudMessage('Şifre yenileme hatası: '+(e.message||e))}}
 async function saveNewPasswordCloud(){let p=document.getElementById('newPassword').value,p2=document.getElementById('newPasswordAgain').value,box=document.getElementById('passwordResetState');if(p.length<6){box.textContent='Şifre en az 6 karakter olmalı.';return}if(p!==p2){box.textContent='Şifreler aynı değil.';return}if(!cloudClient){box.textContent='Bağlantı kurulamadı.';return}box.textContent='Şifre güncelleniyor...';try{let {error}=await cloudClient.auth.updateUser({password:p});if(error)throw error;box.textContent='Şifren başarıyla değiştirildi. Giriş ekranına dönüyorsun.';setTimeout(()=>{document.getElementById('passwordResetGate').style.display='none';document.getElementById('authGate').style.display='flex';cloudMessage('Yeni şifrenle giriş yapabilirsin.');cloudClient.auth.signOut()},1200)}catch(e){box.textContent='Şifre değiştirilemedi: '+(e.message||e)}}
 async function activateCloud(user){cloudUser=user;cloudMessage('Hesabın ve kayıtların kontrol ediliyor...');try{let {data,error}=await cloudClient.from('app_data').select('data').eq('owner_id',user.id).maybeSingle();if(error)throw error;if(data&&data.data){db={customers:Array.isArray(data.data.customers)?data.data.customers:[],groups:Array.isArray(data.data.groups)?data.data.groups:[]};localStorage.setItem(KEY,JSON.stringify(db))}else if(user.id===ADMIN_UID){/* Yalnızca mevcut yönetici hesabı, bu cihazdaki eski kayıtları ilk kez buluta aktarır. */await saveCloud()}else{/* Yeni üyeye başka kullanıcının cihazdaki yerel kayıtlarını gösterme. */db={customers:[],groups:[]};localStorage.setItem(KEY,JSON.stringify(db));await saveCloud()}refreshAll();document.getElementById('authGate').style.display='none';let {data:profile,error:profileError}=await cloudClient.from('profiles').select('role').eq('id',user.id).maybeSingle();if(profileError)throw profileError;let role=profile?.role==='admin'?'Yönetici':'Kullanıcı';cloudMessage('Bağlı: '+role+' · '+user.email);}catch(e){cloudMessage('Veri bağlantı hatası: '+(e.message||e));cloudUser=null}}
 async function logoutCloud(){if(!cloudClient)return;await cloudClient.auth.signOut();cloudUser=null;document.getElementById('authGate').style.display='flex';cloudMessage('Oturum kapatıldı. Yeniden giriş yap.')}
-async function initCloud(){try{if(!window.supabase?.createClient){cloudMessage('Bağlantı kütüphanesi yüklenemedi.');return}cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let {data}=await cloudClient.auth.getSession();if(data.session)await activateCloud(data.session.user);else cloudMessage('E-posta ve şifrenle giriş yap.');cloudClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){cloudUser=null;document.getElementById('authGate').style.display='flex'}if(event==='PASSWORD_RECOVERY'){document.getElementById('authGate').style.display='none';document.getElementById('passwordResetGate').style.display='flex';document.getElementById('passwordResetState').textContent='Yeni şifreni belirle.'}})}catch(e){cloudMessage('Bağlantı hatası: '+(e.message||e))}}
+async function initCloud(){try{cloudMessage('Supabase bağlantısı başlatılıyor...');if(!window.supabase?.createClient){cloudMessage('Bağlantı kütüphanesi yüklenemedi.');return}cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});cloudClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){cloudUser=null;document.getElementById('authGate').style.display='flex'}if(event==='PASSWORD_RECOVERY'){document.getElementById('authGate').style.display='none';document.getElementById('passwordResetGate').style.display='flex';document.getElementById('passwordResetState').textContent='Yeni şifreni belirle.'}});cloudMessage('Oturum kontrol ediliyor...');let result=await Promise.race([cloudClient.auth.getSession(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Supabase oturum kontrolü zaman aşımına uğradı. Uygulamayı internet bağlantısıyla GitHub Pages üzerinden aç.')),12000))]);let {data}=result;if(data.session)await activateCloud(data.session.user);else cloudMessage('Bağlantı hazır. E-posta ve şifrenle giriş yap.')}catch(e){cloudMessage('Bağlantı hatası: '+(e.message||e))}}
 function money(n){return new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(Number(n)||0)}
 function today(){return new Date().toISOString().slice(0,10)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -254,12 +266,4 @@ function addItem(){let d=document.createElement('div');d.className='itemrow';d.i
 function savePurchase(){let items=[];for(let r of document.querySelectorAll('#items .itemrow')){let name=r.querySelector('.iname').value.trim(),qty=+r.querySelector('.iqty').value,price=+r.querySelector('.iprice').value;if(!name||qty<=0||price<0||!Number.isFinite(price)){alert('Ürün, adet ve fiyatı kontrol edin.');return}items.push({name,qty,price})}if(!items.length){alert('En az bir ürün ekleyin.');return}getCustomer().transactions.push({type:'purchase',date:document.getElementById('purchaseDate').value||today(),items,note:document.getElementById('purchaseNote').value.trim()});saveDB();showPage('detail')}
 function openPayment(){document.getElementById('paymentDate').value=today();document.getElementById('paymentAmount').value='';document.getElementById('paymentNote').value='';showPage('paymentForm')}
 function savePayment(){let a=+document.getElementById('paymentAmount').value,t=totals(getCustomer());if(!Number.isFinite(a)||a<=0){alert('Geçerli tutar girin.');return}if(a>t.remaining){alert('Ödeme kalan borçtan fazla olamaz. Kalan: '+money(t.remaining));return}getCustomer().transactions.push({type:'payment',date:document.getElementById('paymentDate').value||today(),amount:a,note:document.getElementById('paymentNote').value.trim()});saveDB();showPage('detail')}
-function normalizePhone(p){let n=String(p||'').replace(/\D/g,'');if(n.startsWith('0'))n=n.slice(1);if(n.length===10&&n.startsWith('5'))n='90'+n;return n}
-function sendWhatsApp(){let c=getCustomer(),t=totals(c),phone=normalizePhone(c.phone);if(!phone){alert('Önce müşterinin telefonunu ekleyin.');return}let lines=['BORÇ HESAP DÖKÜMÜ','Müşteri: '+c.name,''];[...(c.transactions||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{if(x.type==='purchase'){lines.push('Tarih: '+x.date);(x.items||[]).forEach(i=>lines.push(i.name+' | '+i.qty+' adet x '+money(i.price)+' = '+money(i.qty*i.price)));lines.push('Alışveriş toplamı: '+money(itemTotal(x)));if(x.note)lines.push('Not: '+x.note);lines.push('')}else lines.push('Ödeme ('+x.date+'): '+money(x.amount))});lines.push('----------------','Toplam borç: '+money(t.given),'Toplam ödenen: '+money(t.paid),'KALAN: '+money(t.remaining));window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(lines.join('\n')),'_blank')}
-function support(){window.open('https://wa.me/905374218552?text='+encodeURIComponent('Merhaba, Borç Defterim uygulaması için destek almak istiyorum.'),'_blank')}
-function openTransaction(){if(!db.customers.length){alert('Önce müşteri ekleyin.');return}showPage('quickMove')}
-function quickPurchase(){currentId=document.getElementById('moveCustomer').value;openPurchase()}
-function quickPayment(){currentId=document.getElementById('moveCustomer').value;openPayment()}
-function downloadBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='borc-defterim-yedek-'+today()+'.json';a.click();URL.revokeObjectURL(url)}
-function restoreBackup(){let f=document.getElementById('restoreFile').files[0];if(!f){alert('Önce yedek dosyası seçin.');return}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.customers))throw 0;if(!confirm('Mevcut kayıtlar yedekle değiştirilecek. Devam edilsin mi?'))return;db=x;if(!Array.isArray(db.groups))db.groups=[];saveDB();showPage('dashboard');alert('Yedek geri yüklendi.')}catch(e){alert('Yedek dosyası geçersiz.')}};r.readAsText(f)}
-function pinSetup(){let p=prompt('4 h
+function normalizePhone(p){let n=String(p||'').replace(/\D/g,'');if(n.startsWith('0'))n=n.slice(1);if(n.length===10&&n.startsWit
