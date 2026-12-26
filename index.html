@@ -6,20 +6,20 @@
 <meta name="theme-color" content="#101010">
 <title>Borç Defterim</title>
 <style>
-:root{--bg:#0d0d0f;--panel:#18181b;--panel2:#222226;--gold:#d6b45c;--muted:#aaa;--green:#35c878;--red:#ff6868}
+:root{--bg:#343b41;--panel:#485159;--panel2:#3d454c;--gold:#e5c56e;--muted:#c5cbd0;--green:#78cda7;--red:#f0789a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f5;font:15px Arial,sans-serif}
-header{padding:20px 16px 14px;background:#111;border-bottom:1px solid #393126;position:sticky;top:0;z-index:3}
-h1{margin:0;color:var(--gold);font-size:23px}header small{color:#aaa}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 16px 14px;background:#397b9d;border-bottom:1px solid #286582;position:sticky;top:0;z-index:3}
+h1{margin:0;color:#fff;font-size:23px}header small{color:#aaa}
 main{max-width:760px;margin:auto;padding:14px}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.card,.panel{background:var(--panel);border:1px solid #333;border-radius:14px;padding:14px}
+.card,.panel{background:var(--panel);border:1px solid #59636c;border-radius:14px;padding:14px}
 .card span{display:block;color:#aaa;font-size:12px;margin-bottom:8px}.card strong{font-size:21px;color:var(--gold)}
 .card.green strong{color:var(--green)}.card.red strong{color:#ff8888}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
-button{border:0;border-radius:10px;padding:13px 12px;font-weight:700;font-size:14px;cursor:pointer}
+button{border:0;border-radius:10px;padding:13px 12px;font-weight:700;font-size:14px;cursor:pointer}.secondary{background:#485159;color:#fff;border:1px solid #626d76}
 .primary{background:var(--gold);color:#17130a}.secondary{background:#29292e;color:#fff;border:1px solid #484848}
 .good{background:#176b43;color:#fff}.danger{background:#642b2b;color:#fff}
-input,textarea{width:100%;background:#101013;color:#fff;border:1px solid #444;border-radius:9px;padding:12px;margin:6px 0 12px;font:inherit}
+input,textarea{width:100%;background:#3b4249;color:#fff;border:1px solid #69737b;border-radius:9px;padding:12px;margin:6px 0 12px;font:inherit}
 label{font-size:13px;color:#ccc}h2{font-size:18px;margin:0 0 12px;color:var(--gold)}
 .customer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #333}
 .customer:last-child{border:0}.customer button{padding:9px 11px}
@@ -34,10 +34,19 @@ label{font-size:13px;color:#ccc}h2{font-size:18px;margin:0 0 12px;color:var(--go
 .back{margin-bottom:12px}
 footer{padding:24px 14px;text-align:center;color:#777;font-size:12px}
 .notice{background:#272319;border:1px solid #68562a;padding:10px;border-radius:9px;color:#e8d7a5;font-size:12px;margin:12px 0}
+
+.customer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #333}
+.customer:last-child{border:0}.balance{color:var(--gold);font-weight:bold}.customer{background:#485159;border-left:6px solid var(--green);padding:13px;border-radius:3px;margin:7px 0}.customer.debt{border-left-color:var(--red)}
+body.light{background:#eef1f4;color:#20252a}
+body.light header{background:#397b9d}
+body.light .panel,body.light .card{background:#fff;color:#20252a;border-color:#d5dbe0}
+body.light input,body.light textarea{background:#fff;color:#20252a;border-color:#c7cdd2}
+body.light .customer{border-bottom-color:#ddd}
+body.light .secondary{background:#e2e7eb;color:#20252a;border:1px solid #c4cbd1}
 </style>
 </head>
 <body>
-<header><h1>✦ Borç Defterim</h1><small>Alacak ve ödeme takip sistemi</small></header>
+<header><div><h1>Borç Defterim</h1><small>Alacak ve ödeme takip sistemi</small></div><button class="secondary" onclick="showSettings()" aria-label="Ayarlar">⚙</button></header>
 <main>
 <section id="home">
   <div class="cards">
@@ -52,7 +61,14 @@ footer{padding:24px 14px;text-align:center;color:#777;font-size:12px}
   </div>
   <div class="panel">
     <h2>Müşteriler</h2>
-    <input id="search" placeholder="Müşteri ara..." oninput="renderCustomers()">
+    <input id="search" placeholder="İsim, telefon ara..." oninput="renderCustomers()">
+    <div class="actions">
+      <button class="secondary" id="filterAll" onclick="setFilter('all')">Hepsi</button>
+      <button class="secondary" id="filterDebt" onclick="setFilter('debt')">Borç</button>
+      <button class="secondary" id="filterCredit" onclick="setFilter('credit')">Alacak</button>
+      <button class="secondary" onclick="cycleSort()">↕ Sırala</button>
+    </div>
+    <div id="sortLabel" class="muted">Sıralama: En yüksek borç</div>
     <div id="customerList"></div>
   </div>
   <div class="panel" style="margin-top:12px">
@@ -61,6 +77,21 @@ footer{padding:24px 14px;text-align:center;color:#777;font-size:12px}
     <button class="good" style="width:100%" onclick="support()">WhatsApp Destek: 0537 421 85 52</button>
   </div>
   <div class="notice">Kayıtlar bu cihazın tarayıcısında saklanır. Telefon değiştirirken veya uygulamayı silmeden önce yedek alıp yeni cihazda geri yükleyin.</div>
+</section>
+
+<section id="settings" class="hidden panel">
+  <button class="secondary back" onclick="goHome()">← Geri</button>
+  <h2>İşlemler ve Ayarlar</h2>
+  <button class="secondary" style="width:100%;margin:5px 0" onclick="showBackup()">📱 Cihaz Yedeği / Google Drive</button>
+  <button class="secondary" style="width:100%;margin:5px 0" onclick="setPin()">🔐 Giriş Kodu (PIN)</button>
+  <button class="secondary" style="width:100%;margin:5px 0" onclick="setAutoLock()">🔒 Otomatik Kilit</button>
+  <button class="secondary" style="width:100%;margin:5px 0" onclick="toggleTheme()">🎨 Görünüm Modu: <span id="themeLabel">Koyu Tema</span></button>
+  <button class="secondary" style="width:100%;margin:5px 0" onclick="chooseCurrency()">₺ Para Birimi</button>
+  <button class="secondary" style="width:100%;margin:5px 0" onclick="setReminder()">🔔 Hatırlatıcı</button>
+  <button class="secondary" style="width:100%;margin:5px 0" onclick="changeFont()">Tt Yazı Büyüklüğü</button>
+  <button class="secondary" style="width:100%;margin:5px 0" onclick="alert('Borç Defterim destek: 0537 421 85 52')">❔ Yardım</button>
+  <button class="secondary" style="width:100%;margin:5px 0" onclick="alert('Borç Defterim · Alacak ve ödeme takip sistemi')">ⓘ Hakkımızda</button>
+  <div class="notice">Google Drive otomatik yedekleme için ayrıca Google hesabı bağlantısı kurulmalıdır. Bu sürümde cihaz yedeği indirip Drive'a elle yükleyebilirsiniz.</div>
 </section>
 
 <section id="customerForm" class="hidden panel">
@@ -87,7 +118,7 @@ footer{padding:24px 14px;text-align:center;color:#777;font-size:12px}
     </div>
     <div class="actions">
       <button class="secondary" onclick="editCustomer()">Müşteriyi Düzenle</button>
-      <button class="secondary" onclick="sendWhatsApp()">WhatsApp Borç Bilgisi</button>
+      <button class="secondary" onclick="sendWhatsApp()">📲 WhatsApp Yolla</button>
     </div>
   </div>
   <div class="panel" style="margin-top:12px">
@@ -136,9 +167,31 @@ function today(){return new Date().toISOString().slice(0,10)}
 function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function sumItems(t){return (t.items||[]).reduce((s,i)=>s+(Number(i.qty)||0)*(Number(i.price)||0),0)}
 function totals(c){let given=0,paid=0;(c.transactions||[]).forEach(t=>{if(t.type==='purchase')given+=sumItems(t);if(t.type==='payment')paid+=Number(t.amount)||0});return {given,paid,remaining:given-paid}}
+function showSettings(){show('settings')}
+function setPin(){let old=localStorage.getItem('borc_pin')||'';let pin=prompt(old?'Yeni 4 haneli PIN girin (iptal: boş bırakın):':'4 haneli PIN belirleyin:');if(pin===null)return;if(pin&&!/^\\d{4}$/.test(pin)){alert('PIN 4 rakam olmalı.');return}if(pin)localStorage.setItem('borc_pin',pin);else localStorage.removeItem('borc_pin');alert(pin?'PIN kaydedildi.':'PIN kaldırıldı.')}
+function setAutoLock(){let v=prompt('Otomatik kilit süresi: 0=Kapalı, 1=1 dakika, 5=5 dakika, 15=15 dakika','0');if(v===null)return;if(!['0','1','5','15'].includes(v)){alert('0, 1, 5 veya 15 girin.');return}localStorage.setItem('borc_autolock',v);alert('Ayar kaydedildi. Not: Uygulama açılışında PIN kilidi bu basit sürümde henüz devreye alınmadı.')}
+function toggleTheme(){document.body.classList.toggle('light');let light=document.body.classList.contains('light');localStorage.setItem('borc_theme',light?'light':'dark');document.getElementById('themeLabel').textContent=light?'Açık Tema':'Koyu Tema'}
+function chooseCurrency(){let v=prompt('Para birimi simgesi girin (₺, $, €)','₺');if(v){localStorage.setItem('borc_currency',v);alert('Para simgesi tercihi kaydedildi. Ekran tutarları bu sürümde TL biçiminde gösterilir.')}}
+function setReminder(){if(!('Notification' in window)){alert('Bu tarayıcı bildirimleri desteklemiyor.');return}Notification.requestPermission().then(v=>alert(v==='granted'?'Bildirim izni verildi. Hatırlatıcı zamanlaması sonraki sürümde eklenecek.':'Bildirim izni verilmedi.'))}
+function changeFont(){let v=prompt('Yazı boyutu: normal, büyük veya çok büyük','normal');if(!v)return;let sizes={normal:'15px',büyük:'17px','çok büyük':'19px'};if(!sizes[v]){alert('normal, büyük veya çok büyük yazın.');return}document.body.style.fontSize=sizes[v];localStorage.setItem('borc_font',v)}
+if(localStorage.getItem('borc_theme')==='light'){document.body.classList.add('light')}
 function renderHome(){let g=0,p=0;db.customers.forEach(c=>{let t=totals(c);g+=t.given;p+=t.paid});document.getElementById('given').textContent=money(g);document.getElementById('received').textContent=money(p);document.getElementById('remaining').textContent=money(g-p);document.getElementById('count').textContent=db.customers.length;renderCustomers()}
-function renderCustomers(){const q=(document.getElementById('search')?.value||'').toLocaleLowerCase('tr-TR');let list=db.customers.filter(c=>c.name.toLocaleLowerCase('tr-TR').includes(q)||String(c.phone||'').includes(q));document.getElementById('customerList').innerHTML=list.length?list.map(c=>{let t=totals(c);return `<div class="customer"><div><strong>${escapeHTML(c.name)}</strong><div class="muted">${escapeHTML(c.phone||'Telefon yok')}</div><div class="balance">${money(t.remaining)} kalan</div>${t.paid===0&&t.given>0?'<div class="muted" style="color:#ff9999">Hiç ödeme yapmadı</div>':''}</div><button class="secondary" onclick="openDetail('${c.id}')">Aç</button></div>`}).join(''):'<p class="muted">Henüz müşteri yok.</p>'}
-function hideAll(){['home','customerForm','detail','purchaseForm','paymentForm','backup'].forEach(id=>document.getElementById(id).classList.add('hidden'))}
+let customerFilter='all', sortMode='debt';
+function setFilter(v){customerFilter=v;renderCustomers()}
+function cycleSort(){sortMode=sortMode==='debt'?'name':sortMode==='name'?'low':'debt';renderCustomers()}
+function renderCustomers(){
+ const q=(document.getElementById('search')?.value||'').toLocaleLowerCase('tr-TR');
+ let list=db.customers.filter(c=>(c.name||'').toLocaleLowerCase('tr-TR').includes(q)||String(c.phone||'').includes(q));
+ if(customerFilter==='debt') list=list.filter(c=>totals(c).remaining>0);
+ if(customerFilter==='credit') list=list.filter(c=>totals(c).remaining<0);
+ if(sortMode==='debt') list.sort((a,b)=>totals(b).remaining-totals(a).remaining);
+ else if(sortMode==='low') list.sort((a,b)=>totals(a).remaining-totals(b).remaining);
+ else list.sort((a,b)=>(a.name||'').localeCompare(b.name||'','tr'));
+ document.getElementById('sortLabel').textContent='Sıralama: '+(sortMode==='debt'?'En yüksek borç':sortMode==='low'?'En düşük bakiye':'İsim');
+ ['all','debt','credit'].forEach(v=>{let el=document.getElementById('filter'+(v==='all'?'All':v==='debt'?'Debt':'Credit'));if(el)el.style.background=customerFilter===v?'#397b9d':'#29292e'});
+ document.getElementById('customerList').innerHTML=list.length?list.map(c=>{let t=totals(c);return `<div class="customer"><div><strong>${escapeHTML(c.name)}</strong><div class="muted">${escapeHTML(c.phone||'Telefon yok')}</div><div class="balance">${money(t.remaining)} kalan</div>${t.paid===0&&t.given>0?'<div class="muted" style="color:#ff9999">Hiç ödeme yapmadı</div>':''}</div><button class="secondary" onclick="openDetail('${c.id}')">Aç</button></div>`}).join(''):'<p class="muted">Kayıt bulunamadı.</p>';
+}
+function hideAll(){['home','settings','customerForm','detail','purchaseForm','paymentForm','backup'].forEach(id=>document.getElementById(id).classList.add('hidden'))}
 function show(id){hideAll();document.getElementById(id).classList.remove('hidden')}
 function goHome(){show('home');renderHome()}
 function newCustomer(){editingId=null;document.getElementById('customerFormTitle').textContent='Yeni Müşteri';document.getElementById('customerName').value='';document.getElementById('customerPhone').value='';show('customerForm')}
@@ -153,12 +206,4 @@ function savePurchase(){let rows=[...document.querySelectorAll('#items .itemrow'
 function openPayment(){document.getElementById('paymentDate').value=today();document.getElementById('paymentAmount').value='';document.getElementById('paymentNote').value='';show('paymentForm')}
 function savePayment(){let amount=Number(document.getElementById('paymentAmount').value),t=totals(getCustomer());if(!Number.isFinite(amount)||amount<=0){alert('Geçerli bir ödeme tutarı girin.');return}if(amount>t.remaining+0.0001){alert('Ödeme, kalan borçtan fazla olamaz. Kalan: '+money(t.remaining));return}getCustomer().transactions.push({type:'payment',date:document.getElementById('paymentDate').value||today(),amount,note:document.getElementById('paymentNote').value.trim()});saveDB();showDetail()}
 function normalizePhone(p){let n=String(p||'').replace(/\D/g,'');if(n.startsWith('0'))n=n.slice(1);if(n.startsWith('5')&&n.length===10)n='90'+n;return n}
-function sendWhatsApp(){let c=getCustomer(),t=totals(c),phone=normalizePhone(c.phone);if(!phone){alert('Önce müşterinin telefon numarasını ekleyin.');return}let lines=['BORÇ BİLGİSİ','Müşteri: '+c.name,''];let tx=[...c.transactions].sort((a,b)=>(a.date||'').localeCompare(b.date||''));tx.forEach(x=>{if(x.type==='purchase'){lines.push('Tarih: '+x.date);(x.items||[]).forEach(i=>lines.push(i.name+' | '+i.qty+' adet x '+money(i.price)+' = '+money(i.qty*i.price)));lines.push('Alışveriş toplamı: '+money(sumItems(x)));if(x.note)lines.push('Not: '+x.note);lines.push('')}else{lines.push('Ödeme ('+x.date+'): '+money(x.amount));if(x.note)lines.push('Not: '+x.note)}});lines.push('--------------------','Toplam borç: '+money(t.given),'Toplam ödenen: '+money(t.paid),'KALAN BORÇ: '+money(t.remaining));window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(lines.join('\n')),'_blank')}
-function support(){window.open('https://wa.me/905374218552?text='+encodeURIComponent('Merhaba, Borç Defterim uygulaması için destek almak istiyorum.'),'_blank')}
-function showBackup(){show('backup')}
-function downloadBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='borc-defterim-yedek-'+today()+'.json';a.click();URL.revokeObjectURL(url)}
-function restoreBackup(){let f=document.getElementById('restoreFile').files[0];if(!f){alert('Önce yedek JSON dosyasını seçin.');return}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.customers))throw Error();if(!confirm('Mevcut kayıtlar seçtiğiniz yedekle değiştirilecek. Devam edilsin mi?'))return;db=x;saveDB();goHome();alert('Yedek başarıyla geri yüklendi.')}catch(e){alert('Yedek dosyası geçerli değil.')}};r.readAsText(f)}
-renderHome();
-</script>
-</body>
-</html>
+function sendWhatsApp(){let c=getCustomer(),t=totals(c),phone=normalizePhone(c.phone);if(!phone){alert('Önce müşterinin telefon numarasını ekleyin.');return}let lines=['BORÇ BİLGİSİ','Müşteri: '+c.name,''];let tx=[...c.transactions].sort((a,b)=>(a.date||'').localeCompare(b.date||''));tx.forEach(x=>{i
