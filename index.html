@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#477f9f">
+<meta name="theme-color" content="#070b14">
 <title>Borç Defterim</title>
 <style>
 :root{--blue:#477f9f;--blue2:#168fc6;--bg:#343b41;--card:#485159;--line:#626b73;--pink:#f0789a;--green:#78cda7;--white:#f4f6f7;--muted:#c4cbd0}
@@ -58,6 +58,45 @@ body.light{--bg:#eef2f5;--card:#ffffff;--line:#cbd3da;--white:#26323a;--muted:#6
 #authGate h2{margin:0 0 8px;color:#fff}#authGate p{color:#d8e0e5;font-size:13px;line-height:1.5}
 #authGate button{width:100%;margin-top:8px}#cloudState{font-size:12px;color:#b9d8e8;margin-top:8px;word-break:break-word}
 .ad-placeholder{margin:14px 0;background:#2d343a;border:1px dashed #7b8992;border-radius:12px;min-height:58px;padding:10px;text-align:center;color:#d6dde1;display:flex;flex-direction:column;justify-content:center;gap:4px}.ad-placeholder span{font-size:12px;font-weight:bold}.ad-placeholder small{font-size:10px;color:#adb8bf}
+
+/* YENI KOYU PREMIUM TEMA */
+:root{--blue:#111827;--blue2:#22d3ee;--bg:#070b14;--card:#111827;--line:#263449;--pink:#ff4d8d;--green:#36e0a1;--white:#f8fafc;--muted:#9eabc0}
+body{background:radial-gradient(ellipse at top,#111c32 0%,#070b14 58%,#05070d 100%);color:var(--white)}
+header{background:linear-gradient(110deg,#101827,#17243b);border-bottom:1px solid #263b58;box-shadow:0 8px 28px #0008}
+header h1{font-weight:700;letter-spacing:.2px}
+header button{color:#4de4ff}
+.stat,.panel,.tile,.balancebox,.promo{background:linear-gradient(145deg,#151f31,#0e1523);border:1px solid #263852;box-shadow:0 8px 22px #0005}
+.balancebox strong{color:#ff4d8d;text-shadow:0 0 16px #ff4d8d55}
+.promo{color:#dce8f8}.promo .cloud{color:#42ddff;font-weight:800;letter-spacing:1.5px;text-shadow:0 0 15px #22d3ee66}
+.sectionhead h2,.page>h2{color:#4de4ff!important}
+button{transition:filter .15s ease,transform .15s ease}
+button:active{filter:brightness(1.2);transform:scale(.98)}
+.btn-blue{background:linear-gradient(135deg,#087eae,#2563eb);color:#fff;box-shadow:0 5px 16px #087eae44}
+.btn-green{background:linear-gradient(135deg,#079669,#16c784);color:#04130e;box-shadow:0 5px 16px #16c78433}
+.btn-pink{background:linear-gradient(135deg,#db2777,#f43f5e);color:#fff}
+.btn-gray{background:#1b2940;color:#e8f2ff;border:1px solid #344a68}
+input,textarea,select{background:#0b1220;border:1px solid #30425e;color:#f8fafc}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#22d3ee;box-shadow:0 0 0 3px #22d3ee22}
+label{color:#cbd8eb}
+.filters button{background:#111c2d;border-color:#30425e;color:#cbd8eb}
+.filters button.selected{background:linear-gradient(135deg,#0891b2,#2563eb);color:#fff}
+.addline{color:#4de4ff;border-bottom-color:#263852}
+.customer{background:#111c2d;border-bottom-color:#263852}
+.avatar{background:linear-gradient(135deg,#0891b2,#7c3aed);box-shadow:0 0 14px #22d3ee33}
+.bottom{background:#080e19;border-top:1px solid #263852;box-shadow:0 -8px 24px #0008}
+.navbtn{color:#9eabc0}.navbtn.active{background:linear-gradient(180deg,#162944,#102035);color:#4de4ff;border-top:2px solid #22d3ee;text-shadow:0 0 12px #22d3ee55}
+.listrow,.entry{border-bottom-color:#263852}
+.entry p,.listrow small{color:#a9b8ce}
+.notice{background:#302511;border:1px solid #8a6726;color:#ffe4a3}
+.ad-placeholder{background:#0c1422;border-color:#40536d;color:#cbd8eb}
+#authGate{background:#020617eF;backdrop-filter:blur(8px)}
+#authGate .authbox{background:linear-gradient(145deg,#17243a,#0b1220);border:1px solid #385174}
+#cloudState{color:#67e8f9}
+body.light{--bg:#eef2f5;--card:#fff;--line:#cbd3da;--white:#26323a;--muted:#65727c;color:var(--white);background:#eef2f5}
+body.light header{background:var(--blue)}
+body.light .stat,body.light .panel,body.light .tile,body.light .balancebox,body.light .promo{background:#fff;border-color:#cbd3da;box-shadow:none}
+body.light .bottom{background:#dce4ea}body.light .navbtn{color:#34434e}body.light .navbtn.active{background:#c5d3dd;color:#15232c;text-shadow:none;border:0}
+body.light input,body.light textarea,body.light select{background:#fff;color:#26323a;border-color:#cbd3da}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -192,4 +231,140 @@ function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(db));refreshAll()}
 function money(n){return new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(Number(n)||0)}
 function today(){return new Date().toISOString().slice(0,10)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function itemTotal(t){return (t.items
+function itemTotal(t){return (t.items||[]).reduce((a,i)=>a+(+i.qty||0)*(+i.price||0),0)}
+function totals(c){let given=0,paid=0;(c.transactions||[]).forEach(t=>{if(t.type==='purchase')given+=itemTotal(t);if(t.type==='payment')paid+=+t.amount||0});return {given,paid,remaining:given-paid}}
+function allTransactions(){let a=[];db.customers.forEach(c=>(c.transactions||[]).forEach(t=>a.push({...t,customerId:c.id,customerName:c.name})));return a.sort((x,y)=>(y.date||'').localeCompare(x.date||''))}
+function showPage(id){const el=document.getElementById(id);if(!el)return;document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const titles={dashboard:'Borç Defterim',cari:'Cari Liste',balances:'Bakiye Listesi',movements:'Hareketler',reports:'Raporlar',groups:'Gruplar',settings:'İşlemler',backup:'Yedekleme',detail:'Cari Detay',customerForm:'Yeni Cari',purchaseForm:'Borç Ekle',paymentForm:'Ödeme Al',quickMove:'Hareket Ekle'};document.getElementById('topTitle').textContent=titles[id]||'Borç Defterim';if(id==='detail')renderDetail();refreshAll();window.scrollTo({top:0,behavior:'instant'});}
+function setCariFilter(v){cariFilter=v;renderCari()}
+function setBalanceFilter(v){balanceFilter=v;renderBalances()}
+function setMoveFilter(v){moveFilter=v;renderMovements()}
+function cycleSort(){sortMode=sortMode==='debt'?'low':sortMode==='low'?'name':'debt';renderCari();renderBalances()}
+function filterButtons(prefix,v,values){values.forEach(x=>{let b=document.getElementById(prefix+x[0].toUpperCase()+x.slice(1));if(b)b.classList.toggle('selected',v===x)})}
+function filteredCustomers(q,filter){let a=db.customers.filter(c=>(c.name||'').toLocaleLowerCase('tr-TR').includes(q)||(c.phone||'').includes(q));if(filter==='debt')a=a.filter(c=>totals(c).remaining>0);if(filter==='credit')a=a.filter(c=>totals(c).remaining<0);if(sortMode==='debt')a.sort((x,y)=>totals(y).remaining-totals(x).remaining);else if(sortMode==='low')a.sort((x,y)=>totals(x).remaining-totals(y).remaining);else a.sort((x,y)=>(x.name||'').localeCompare(y.name||'','tr'));return a}
+function customerRows(list){return list.map(c=>{let t=totals(c),amt=t.remaining;return `<div class="customer" onclick="openDetail('${c.id}')"><div class="avatar">${esc((c.name||'?').slice(0,1).toLocaleUpperCase('tr'))}</div><div class="cname">${esc(c.name)}<div class="muted">${esc(c.phone||'')}</div></div><div class="amount ${amt<0?'green':amt>0?'pink':''}">${money(Math.abs(amt))}${amt<0?' Alacak':amt>0?'':''}</div></div>`}).join('')||'<p class="muted">Kayıt bulunamadı.</p>'}
+function renderCari(){let q=(document.getElementById('cariSearch')?.value||'').toLocaleLowerCase('tr-TR');document.getElementById('cariList').innerHTML=customerRows(filteredCustomers(q,cariFilter));document.getElementById('cariSort').textContent='Sırala: '+({debt:'En yüksek borç',low:'En düşük bakiye',name:'İsim'}[sortMode]);filterButtons('cf',cariFilter,['all','debt','credit'])}
+function renderBalances(){let q=(document.getElementById('balSearch')?.value||'').toLocaleLowerCase('tr-TR');document.getElementById('balanceList').innerHTML=customerRows(filteredCustomers(q,balanceFilter));let x=db.customers.reduce((a,c)=>a+totals(c).remaining,0);document.getElementById('balanceFooter').textContent=money(x);filterButtons('bf',balanceFilter,['all','debt','credit'])}
+function renderRecent(){let a=allTransactions().slice(0,6);document.getElementById('recentList').innerHTML=a.map(t=>`<div class="entry"><div class="entryhead"><span>${esc(t.customerName)}</span><b class="${t.type==='payment'?'green':'pink'}">${t.type==='payment'?'-':''}${money(t.type==='payment'?t.amount:itemTotal(t))}</b></div><p>${t.type==='payment'?'Nakit / Ödeme':'Borç / Alışveriş'} · ${esc(t.date||'')}</p></div>`).join('')||'<p class="muted">Henüz hareket yok.</p>'}
+function renderMovements(){let q=(document.getElementById('moveSearch')?.value||'').toLocaleLowerCase('tr-TR');let a=allTransactions().filter(t=>(t.customerName||'').toLocaleLowerCase('tr-TR').includes(q));if(moveFilter!=='all')a=a.filter(t=>t.type===moveFilter);document.getElementById('movementList').innerHTML=a.map(t=>`<div class="entry"><div class="entryhead"><span>${esc(t.customerName)}</span><b class="${t.type==='payment'?'green':'pink'}">${t.type==='payment'?'-':''}${money(t.type==='payment'?t.amount:itemTotal(t))}</b></div><p>${t.type==='payment'?'Ödeme':'Borç / Alışveriş'} · ${esc(t.date||'')}</p>${t.type==='purchase'?(t.items||[]).map(i=>`<p>${esc(i.name)} · ${i.qty} × ${money(i.price)}</p>`).join(''):''}</div>`).join('')||'<p class="muted">Hareket bulunamadı.</p>';filterButtons('mf',moveFilter,['all','purchase','payment'])}
+function renderReports(){let given=0,paid=0,m=allTransactions();db.customers.forEach(c=>{let t=totals(c);given+=t.given;paid+=t.paid});document.getElementById('reportDebt').textContent=money(given);document.getElementById('reportPaid').textContent=money(paid);document.getElementById('reportBalance').textContent=money(given-paid);document.getElementById('reportCount').textContent=db.customers.length;document.getElementById('reportMoves').textContent=m.length;document.getElementById('reportDebtBar').textContent='Borç: '+money(given);document.getElementById('reportPaidBar').textContent='Tahsilat: '+money(paid)}
+function refreshAll(){let given=0,paid=0;db.customers.forEach(c=>{let t=totals(c);given+=t.given;paid+=t.paid});let rem=given-paid;document.getElementById('dashDebt').textContent=money(given);document.getElementById('dashCredit').textContent=money(paid);document.getElementById('dashBalance').textContent=money(Math.abs(rem))+(rem>=0?' Borç':' Alacak');renderRecent();renderCari();renderBalances();renderMovements();renderReports();renderGroups();populateSelects()}
+function renderGroups(){let el=document.getElementById('groupList');if(el)el.innerHTML=db.groups.map((g,i)=>`<div class="listrow"><strong>${esc(g)}</strong><button class="btn-gray" onclick="removeGroup(${i})">Sil</button></div>`).join('')||'<p class="muted">Henüz grup yok.</p>'}
+function addGroup(){let n=document.getElementById('groupName').value.trim();if(!n)return;if(db.groups.includes(n)){alert('Bu grup zaten var.');return}db.groups.push(n);document.getElementById('groupName').value='';saveDB()}
+function removeGroup(i){if(!confirm('Grup silinsin mi?'))return;let g=db.groups[i];db.groups.splice(i,1);db.customers.forEach(c=>{if(c.group===g)c.group=''});saveDB()}
+function populateSelects(){let opts='<option value="">Grup seçilmedi</option>'+db.groups.map(g=>`<option>${esc(g)}</option>`).join('');let cg=document.getElementById('customerGroup'),dg=document.getElementById('detailGroup');if(cg){let v=cg.value;cg.innerHTML=opts;cg.value=v}if(dg){let v=getCustomer()?.group||'';dg.innerHTML=opts;dg.value=v}let mc=document.getElementById('moveCustomer');if(mc)mc.innerHTML=db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+function newCustomer(){editingId=null;document.getElementById('customerFormTitle').textContent='Yeni Cari Ekle';document.getElementById('customerName').value='';document.getElementById('customerPhone').value='';populateSelects();document.getElementById('customerGroup').value='';showPage('customerForm')}
+function saveCustomer(){let n=document.getElementById('customerName').value.trim();if(!n){alert('Müşteri adı girin.');return}let phone=document.getElementById('customerPhone').value.trim(),group=document.getElementById('customerGroup').value;if(editingId){let c=getCustomer();c.name=n;c.phone=phone;c.group=group;showPage('detail')}else{db.customers.push({id:String(Date.now()),name:n,phone,group,transactions:[]});showPage('cari')}saveDB()}
+function getCustomer(){return db.customers.find(c=>c.id===currentId)}
+function openDetail(id){currentId=id;showPage('detail')}
+function renderDetail(){let c=getCustomer();if(!c)return;let t=totals(c);document.getElementById('detailName').textContent=c.name;document.getElementById('detailPhone').textContent=c.phone||'Telefon yok';document.getElementById('dGiven').textContent=money(t.given);document.getElementById('dPaid').textContent=money(t.paid);document.getElementById('dRemain').textContent=money(t.remaining);populateSelects();let a=[...(c.transactions||[])].sort((x,y)=>(y.date||'').localeCompare(x.date||''));document.getElementById('history').innerHTML=a.map(x=>x.type==='purchase'?`<div class="entry"><div class="entryhead"><b>Alışveriş</b><b class="pink">${money(itemTotal(x))}</b></div><p>${esc(x.date)}${x.note?' · '+esc(x.note):''}</p>${(x.items||[]).map(i=>`<p>${esc(i.name)} · ${i.qty} × ${money(i.price)} = ${money(i.qty*i.price)}</p>`).join('')}</div>`:`<div class="entry"><div class="entryhead"><b>Ödeme</b><b class="green">-${money(x.amount)}</b></div><p>${esc(x.date)} ${esc(x.note||'')}</p></div>`).join('')||'<p class="muted">Henüz hareket yok.</p>'}
+function editCustomer(){let c=getCustomer();editingId=c.id;document.getElementById('customerFormTitle').textContent='Cari Düzenle';document.getElementById('customerName').value=c.name;document.getElementById('customerPhone').value=c.phone||'';populateSelects();document.getElementById('customerGroup').value=c.group||'';showPage('customerForm')}
+function changeCustomerGroup(v){let c=getCustomer();if(c){c.group=v;saveDB()}}
+function deleteCustomer(){if(!confirm('Bu cariyi ve tüm hareketlerini silmek istiyor musunuz?'))return;db.customers=db.customers.filter(c=>c.id!==currentId);currentId=null;saveDB();showPage('cari')}
+function openPurchase(){document.getElementById('purchaseDate').value=today();document.getElementById('purchaseNote').value='';document.getElementById('items').innerHTML='';addItem();showPage('purchaseForm')}
+function addItem(){let d=document.createElement('div');d.className='itemrow';d.innerHTML='<input class="iname" placeholder="Ürün adı"><input class="iqty" type="number" min="1" value="1"><input class="iprice" type="number" min="0" step=".01" placeholder="Fiyat"><button class="btn-pink" onclick="this.parentElement.remove()">×</button>';document.getElementById('items').appendChild(d)}
+function savePurchase(){let items=[];for(let r of document.querySelectorAll('#items .itemrow')){let name=r.querySelector('.iname').value.trim(),qty=+r.querySelector('.iqty').value,price=+r.querySelector('.iprice').value;if(!name||qty<=0||price<0||!Number.isFinite(price)){alert('Ürün, adet ve fiyatı kontrol edin.');return}items.push({name,qty,price})}if(!items.length){alert('En az bir ürün ekleyin.');return}getCustomer().transactions.push({type:'purchase',date:document.getElementById('purchaseDate').value||today(),items,note:document.getElementById('purchaseNote').value.trim()});saveDB();showPage('detail')}
+function openPayment(){document.getElementById('paymentDate').value=today();document.getElementById('paymentAmount').value='';document.getElementById('paymentNote').value='';showPage('paymentForm')}
+function savePayment(){let a=+document.getElementById('paymentAmount').value,t=totals(getCustomer());if(!Number.isFinite(a)||a<=0){alert('Geçerli tutar girin.');return}if(a>t.remaining){alert('Ödeme kalan borçtan fazla olamaz. Kalan: '+money(t.remaining));return}getCustomer().transactions.push({type:'payment',date:document.getElementById('paymentDate').value||today(),amount:a,note:document.getElementById('paymentNote').value.trim()});saveDB();showPage('detail')}
+function normalizePhone(p){let n=String(p||'').replace(/\D/g,'');if(n.startsWith('0'))n=n.slice(1);if(n.length===10&&n.startsWith('5'))n='90'+n;return n}
+function sendWhatsApp(){let c=getCustomer(),t=totals(c),phone=normalizePhone(c.phone);if(!phone){alert('Önce müşterinin telefonunu ekleyin.');return}let lines=['BORÇ HESAP DÖKÜMÜ','Müşteri: '+c.name,''];[...(c.transactions||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{if(x.type==='purchase'){lines.push('Tarih: '+x.date);(x.items||[]).forEach(i=>lines.push(i.name+' | '+i.qty+' adet x '+money(i.price)+' = '+money(i.qty*i.price)));lines.push('Alışveriş toplamı: '+money(itemTotal(x)));if(x.note)lines.push('Not: '+x.note);lines.push('')}else lines.push('Ödeme ('+x.date+'): '+money(x.amount))});lines.push('----------------','Toplam borç: '+money(t.given),'Toplam ödenen: '+money(t.paid),'KALAN: '+money(t.remaining));window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(lines.join('\n')),'_blank')}
+function support(){window.open('https://wa.me/905374218552?text='+encodeURIComponent('Merhaba, Borç Defterim uygulaması için destek almak istiyorum.'),'_blank')}
+function openTransaction(){if(!db.customers.length){alert('Önce müşteri ekleyin.');return}showPage('quickMove')}
+function quickPurchase(){currentId=document.getElementById('moveCustomer').value;openPurchase()}
+function quickPayment(){currentId=document.getElementById('moveCustomer').value;openPayment()}
+
+// Yedekler AES-GCM ile şifrelenir. Şifre cihazda saklanmaz.
+function bytesToB64(bytes){let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)}
+function b64ToBytes(value){let bin=atob(value);return Uint8Array.from(bin,c=>c.charCodeAt(0))}
+async function deriveBackupKey(password,salt){
+  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encryptBackup(password){
+  if(!password||password.length<8)throw new Error('Yedek şifresi en az 8 karakter olmalı.');
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await deriveBackupKey(password,salt);
+  const plain=new TextEncoder().encode(JSON.stringify(db));
+  const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
+  return {app:'BorcDefterim',version:2,algorithm:'AES-GCM',kdf:'PBKDF2-SHA256',iterations:250000,salt:bytesToB64(salt),iv:bytesToB64(iv),data:bytesToB64(new Uint8Array(encrypted)),createdAt:new Date().toISOString()};
+}
+async function decryptBackup(packageData,password){
+  if(!packageData||packageData.app!=='BorcDefterim'||packageData.version!==2)throw new Error('Bu dosya şifreli Borç Defterim yedeği değil.');
+  const key=await deriveBackupKey(password,b64ToBytes(packageData.salt));
+  let plain;
+  try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(packageData.iv)},key,b64ToBytes(packageData.data));}
+  catch(e){throw new Error('Yedek şifresi yanlış veya dosya bozuk.');}
+  const x=JSON.parse(new TextDecoder().decode(plain));
+  if(!x||!Array.isArray(x.customers))throw new Error('Yedek içeriği geçersiz.');
+  return x;
+}
+function askNewBackupPassword(){
+  const p=prompt('Kendi yedek şifreni belirle (en az 8 karakter). Bu şifreyi unutma; geri yüklemede gerekir:');
+  if(p===null)return null;
+  if(p.length<8){alert('Şifre en az 8 karakter olmalı.');return null;}
+  const p2=prompt('Yedek şifreni tekrar yaz:');
+  if(p2===null)return null;
+  if(p!==p2){alert('Şifreler aynı değil.');return null;}
+  return p;
+}
+function askBackupPassword(){const p=prompt('Bu yedeği açmak için belirlediğin şifreyi gir:');return p===null?null:p;}
+function applyRestoredDB(x){
+  if(!confirm('Mevcut kayıtlar yedekle değiştirilecek. Devam edilsin mi?'))return false;
+  db=x;if(!Array.isArray(db.groups))db.groups=[];saveDB();showPage('dashboard');alert('Yedek başarıyla geri yüklendi.');return true;
+}
+async function downloadBackup(){
+  try{const password=askNewBackupPassword();if(password===null)return;const packageData=await encryptBackup(password);
+  const blob=new Blob([JSON.stringify(packageData)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='borc-defterim-sifreli-yedek-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  alert('Şifreli yedek indirildi. Şifreni güvenli bir yere kaydet.');}catch(e){alert(e.message||'Yedek oluşturulamadı.');}
+}
+async function restoreBackup(){
+  const f=document.getElementById('restoreFile').files[0];if(!f){alert('Önce yedek dosyası seçin.');return}
+  try{const password=askBackupPassword();if(password===null)return;const packageData=JSON.parse(await f.text());const x=await decryptBackup(packageData,password);applyRestoredDB(x);}
+  catch(e){alert(e.message||'Yedek dosyası açılamadı.');}
+}
+// Google Drive yedekleme: OAuth erişim belirteci yalnızca bellekte tutulur.
+const GOOGLE_CLIENT_ID='944683546236-lkeeigdkl1tcog8i369ljkhcamv201qg.apps.googleusercontent.com';
+let driveToken=null,driveTokenClient=null;
+function driveStatus(t){const e=document.getElementById('driveAccountState');if(e)e.textContent=t}
+function connectGoogleDrive(){if(GOOGLE_CLIENT_ID==='GOOGLE_OAUTH_CLIENT_ID_BURAYA'){alert('Google Drive bağlantısı için uygulama sahibinin Google Cloud OAuth istemci kimliğini tanımlaması gerekiyor. Gmail şifreni bu uygulamaya yazma.');return}if(!window.google?.accounts?.oauth2){alert('Google güvenli giriş bileşeni yüklenemedi. İnternet bağlantını kontrol et.');return}driveTokenClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file',callback:(r)=>{if(r.error){driveStatus('Google bağlantısı kurulamadı.');alert('Google bağlantı hatası: '+r.error);return}driveToken=r.access_token;driveStatus('Google hesabı bağlandı. Yedekleme hazır.');}});driveTokenClient.requestAccessToken({prompt:'consent'})}
+function disconnectGoogleDrive(){driveToken=null;driveTokenClient=null;driveStatus('Google hesabı bağlantısı kesildi.');alert('Google Drive bağlantısı bu oturum için kesildi.')}
+async function driveRequest(url,options={}){if(!driveToken)throw new Error('Önce Google hesabını bağla.');let r=await fetch(url,{...options,headers:{...(options.headers||{}),Authorization:'Bearer '+driveToken}});if(!r.ok){let t=await r.text();throw new Error('Google Drive hatası ('+r.status+'): '+t.slice(0,220))}return r}
+async function saveToGoogleDrive(){
+  try{
+    if(!driveToken){connectGoogleDrive();return}
+    const password=askNewBackupPassword();if(password===null)return;
+    const encrypted=await encryptBackup(password),data=JSON.stringify(encrypted),name='borc-defterim-yedek.json';
+    const q=encodeURIComponent("name='"+name+"' and trashed=false");
+    const list=await driveRequest('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,name,modifiedTime)&spaces=drive');
+    const files=(await list.json()).files||[],meta={name,mimeType:'application/json'};
+    const boundary='-------borcdefterim'+Date.now();
+    const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+data+'\r\n--'+boundary+'--';
+    const url=files.length?'https://www.googleapis.com/upload/drive/v3/files/'+files[0].id+'?uploadType=multipart':'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+    await driveRequest(url,{method:files.length?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});
+    driveStatus('Son yedekleme: '+new Date().toLocaleString('tr-TR'));alert('Şifreli yedek Google Drive hesabına kaydedildi. Şifreni unutma.');
+  }catch(e){alert(e.message||'Drive yedekleme başarısız.')}
+}
+async function restoreFromGoogleDrive(){
+  try{
+    if(!driveToken){connectGoogleDrive();return}
+    const q=encodeURIComponent("name='borc-defterim-yedek.json' and trashed=false");
+    const r=await driveRequest('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,name,modifiedTime)&spaces=drive');
+    const files=(await r.json()).files||[];if(!files.length){alert('Google Drive hesabında Borç Defterim yedeği bulunamadı.');return}
+    const file=files.sort((a,b)=>new Date(b.modifiedTime)-new Date(a.modifiedTime))[0];
+    const d=await driveRequest('https://www.googleapis.com/drive/v3/files/'+file.id+'?alt=media');
+    const packageData=await d.json(),password=askBackupPassword();if(password===null)return;
+    const x=await decryptBackup(packageData,password);applyRestoredDB(x);
+  }catch(e){alert(e.message||'Google Drive geri yükleme başarısız.')}
+}
+function themeToggle(){document.body.classList.toggle('light');localStorage.setItem('borc_theme',document.body.classList.contains('light')?'light':'dark')}
+function fontToggle(){document.body.style.fontSize=document.body.style.fontSize==='17px'?'':'17px'}
+// Alt menü: Her sekme kendi tıklama olayını doğrudan çalıştırır.
+document.querySelectorAll('.bottom .navbtn').forEach(button=>{
+button.addEventListener('click',function(){showPage(this.dataset.page);});
+});
+if(localStorage.getItem('borc_theme')==='light')document.body.classList.add('light');
+// Oturum açma veya harici sunucu bağlantısı gerekmez.
+try{localStorage.removeItem('borc_pin');refreshAll()}catch(e){console.error('Ekran yükleme hatası:',e);alert('Ekran yüklenirken hata oluştu: '+(e.message||e))}
+</script>
+</body>
+</html>
