@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="index,follow">
+  <meta name="description" content="Borç Defterim uygulamasının gizlilik politikası.">
   <title>Borç Defterim | Gizlilik Politikası</title>
   <style>
     :root { color-scheme: dark; --bg:#090d18; --panel:#111a2b; --text:#eef4ff; --muted:#b6c3d8; --accent:#36d6cf; }
-    * { box-sizing:border-box; }
+    * { box-sizing: border-box; }
     body { margin:0; padding:24px 16px 48px; background:var(--bg); color:var(--text); font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif; }
     main { max-width:820px; margin:0 auto; padding:28px; background:var(--panel); border:1px solid #26344d; border-radius:20px; }
     h1,h2 { line-height:1.25; } h1 { color:var(--accent); font-size:clamp(28px,5vw,38px); }
@@ -15,40 +15,45 @@
     p,li { color:var(--muted); } a { color:var(--accent); overflow-wrap:anywhere; }
     .date { color:#91a2bd; font-size:14px; }
     footer { margin-top:32px; padding-top:18px; border-top:1px solid #26344d; color:#91a2bd; font-size:14px; }
+    @media(max-width:520px){ main{padding:22px 18px;} }
   </style>
 </head>
 <body>
 <main>
   <h1>Borç Defterim Gizlilik Politikası</h1>
   <p class="date">Son güncelleme: 27 Aralık 2026</p>
+  <p>Borç Defterim, kullanıcıların müşteri hesaplarını, alışveriş kayıtlarını, borç ve ödeme bilgilerini takip etmesine yardımcı olur. Bu politika, uygulamanın üyelikli sürümünde hangi bilgilerin işlendiğini ve bunların nasıl kullanıldığını açıklar.</p>
 
-  <p>Borç Defterim, kullanıcıların müşteri ve borç kayıtlarını kendi cihazlarında düzenlemelerine yardımcı olan bir uygulamadır. Bu politika, uygulamanın hangi bilgilere eriştiğini ve bunların nasıl kullanıldığını açıklar.</p>
+  <h2>1. Hesap ve kayıt bilgileri</h2>
+  <p>Hesap oluştururken e-posta adresiniz ve kimlik doğrulama için gerekli hesap bilgileri işlenir. Uygulamaya eklediğiniz müşteri adları, telefon numaraları, ürün ve alışveriş ayrıntıları, borçlar, ödemeler, notlar ve benzeri kayıtlar da uygulamanın sağlanması için işlenebilir. Müşteri kayıtlarına yalnızca gerekli bilgileri girmeniz gerekir.</p>
 
-  <h2>1. Uygulama hesabı ve kayıtlar</h2>
-  <p>Borç Defterim kullanımı için uygulama içinde üyelik açılması veya e-posta adresi verilmesi gerekmez. Müşteri adları, telefon numaraları, ürünler, borçlar, ödemeler ve benzeri kayıtlar uygulamanın çalıştığı cihazın yerel depolama alanında tutulur. Uygulama geliştiricisinin sunucusuna otomatik olarak gönderilmez.</p>
+  <h2>2. Bilgilerin kullanım amaçları</h2>
+  <p>Bu bilgiler hesabınızı oluşturmak ve doğrulamak, hesabınıza ait kayıtları diğer kullanıcılardan ayrı tutmak, borç ve ödeme işlemlerini kaydetmek, toplamları hesaplamak, yedekleme ve geri yükleme özelliklerini sunmak ve destek taleplerini yanıtlamak için kullanılır.</p>
 
-  <h2>2. Google Drive yedekleme</h2>
-  <p>Kullanıcı Google Drive yedekleme özelliğini kendi isteğiyle başlatırsa Google hesabıyla oturum açar ve uygulamaya sunulan izin kapsamında yedek dosyası oluşturulmasına veya bu dosyanın okunmasına izin verir. Yedek, kullanıcının kendi Google Drive hesabında saklanır. Kullanıcı bu özelliği kullanmadıkça Google Drive'a yedek gönderilmez.</p>
-  <p>Google ile oturum açma ve Drive erişimi Google tarafından sağlanır ve Google'ın gizlilik şartlarına tabidir. Uygulama, Google hesabı parolasını görmez veya istemez. Kullanıcı Google hesabı erişimini Google Hesabı güvenlik ayarlarından istediği zaman kaldırabilir.</p>
+  <h2>3. Saklama ve hizmet sağlayıcılar</h2>
+  <p>Üyelik ve uygulama kayıtları, uygulamanın kullandığı Supabase altyapısında saklanabilir ve bu hizmet sağlayıcı tarafından uygulamanın çalışması için teknik olarak işlenebilir. Erişim, uygulamanın hesap doğrulama ve yetkilendirme kurallarıyla sınırlandırılmak üzere tasarlanmıştır. Hizmetin çalışması için gerekli teknik günlükler de hizmet sağlayıcılar tarafından oluşturulabilir.</p>
 
-  <h2>3. Bilgilerin kullanımı ve paylaşılması</h2>
-  <p>Uygulama, cihazda tutulan kayıtları uygulama içindeki müşteri ve borç takibi işlevlerini sağlamak için kullanır. Bu kayıtlar reklam amacıyla satılmaz veya uygulama geliştiricisi tarafından üçüncü taraflara aktarılmaz. Kullanıcı, WhatsApp üzerinden mesaj hazırlama/gönderme özelliğini kullanırsa seçtiği bilgiler WhatsApp'a veya cihazındaki ilgili uygulamaya aktarılabilir; bu hizmetlerin kendi gizlilik politikaları geçerlidir.</p>
+  <h2>4. Google hesabı ve Google Drive yedeklemesi</h2>
+  <p>Google Drive yedekleme veya geri yükleme özelliğini kendiniz başlatırsanız Google'ın izin ekranı üzerinden izin vermeniz istenir. Uygulama, bu izin kapsamında Borç Defterim yedek dosyasını Google Drive hesabınızda oluşturmak, güncellemek veya geri yüklemek için gerekli Drive dosyalarına erişir. Uygulama Gmail gelen kutunuzu, e-postalarınızı, Google Kişilerinizi veya Drive'daki ilgisiz dosyalarınızı okumak amacıyla erişim istemez. Drive bağlantısı isteğe bağlıdır; siz başlatmadıkça yedekleme yapılmaz.</p>
+  <p>Google erişim belirteci, Drive işlemlerini yürütmek için kullanılır. Google hesabınızın parolası Borç Defterim tarafından istenmez. Google hesabınızın uygulamaya verdiği erişimi Google Hesabı güvenlik ayarlarından kaldırabilirsiniz. Google hizmetlerinin kendi gizlilik ve güvenlik koşulları ayrıca geçerlidir.</p>
 
-  <h2>4. Veri güvenliği ve kullanıcının sorumluluğu</h2>
-  <p>Cihazdaki kayıtların korunması, cihazın kilitlenmesi ve güvenliğinin sağlanması kullanıcının sorumluluğundadır. Cihaz kaybolur, sıfırlanır veya uygulama verileri silinirse yedek alınmamış kayıtlar kaybolabilir. Önemli kayıtlarınızı düzenli olarak kendi Drive hesabınıza yedekleyin. Yedek dosyalarına erişimi Google hesabınızın güvenliğiyle koruyun.</p>
+  <h2>5. WhatsApp ile mesaj paylaşımı</h2>
+  <p>WhatsApp üzerinden borç bildirimi hazırlamayı seçerseniz seçtiğiniz müşteri ve işlem bilgileri mesaj taslağına eklenerek WhatsApp'a veya cihazınızdaki ilgili uygulamaya aktarılabilir. Mesajı göndermeden önce kontrol etmek ve gönderme işlemini onaylamak sizin sorumluluğunuzdadır. WhatsApp'ın kendi gizlilik politikası geçerlidir.</p>
 
-  <h2>5. Veri saklama ve silme</h2>
-  <p>Cihazdaki kayıtlar, kullanıcı uygulama verilerini veya kayıtları silene kadar cihazda kalır. Google Drive'a kaydedilen yedek dosyalarını kullanıcı kendi Drive hesabından silebilir. Uygulamayı kaldırmak, Drive'daki yedek dosyalarını otomatik olarak silmez.</p>
+  <h2>6. Paylaşım</h2>
+  <p>Kişisel bilgiler reklam amacıyla satılmaz. Bilgiler, uygulamanın çalışması için gerekli altyapı ve hizmet sağlayıcılar dışında, kanuni bir zorunluluk olmadıkça veya sizin talimatınız bulunmadıkça üçüncü taraflarla paylaşılmaz. Google Drive veya WhatsApp gibi bir özelliği kullanmanız hâlinde, o özelliğin çalışması için gerekli bilgiler ilgili hizmete aktarılır.</p>
 
-  <h2>6. Çocukların gizliliği</h2>
-  <p>Borç Defterim çocuklara yönelik tasarlanmamıştır. Uygulama, bilerek çocuklardan kişisel bilgi toplamayı amaçlamaz.</p>
+  <h2>7. Saklama süresi, güvenlik ve silme talepleri</h2>
+  <p>Hesap ve kayıtlar, hizmeti sunmak için gerekli olduğu süre boyunca saklanabilir. Hesabınızın veya kayıtlarınızın silinmesini istemek için aşağıdaki e-posta adresinden iletişime geçebilirsiniz. Google Drive'a ayrıca kaydettiğiniz yedekleri kendi Drive hesabınızdan da yönetmeniz veya silmeniz gerekir. İnternet üzerinden hiçbir aktarım veya saklama yöntemi mutlak güvenlik garantisi vermez; hesabınızın parolasını ve cihazınızı korumanız önemlidir.</p>
 
-  <h2>7. Politika değişiklikleri</h2>
+  <h2>8. Çocukların gizliliği</h2>
+  <p>Borç Defterim çocuklara yönelik tasarlanmamıştır ve bilerek çocuklardan kişisel bilgi toplamayı amaçlamaz.</p>
+
+  <h2>9. Politika değişiklikleri</h2>
   <p>Uygulamanın özellikleri veya yasal gereklilikler değişirse bu politika güncellenebilir. Güncel metin bu sayfada yayımlanır.</p>
 
-  <h2>8. İletişim</h2>
-  <p>Gizlilikle ilgili sorularınız için geliştiriciyle şu e-posta adresinden iletişime geçebilirsiniz: <a href="mailto:25mhmt33@gmail.com">25mhmt33@gmail.com</a></p>
-
+  <h2>10. İletişim</h2>
+  <p>Gizlilikle ilgili sorularınız ve talepleriniz için: <a href="mailto:25mhmt33@gmail.com">25mhmt33@gmail.com</a></p>
   <footer>© 2026 Borç Defterim</footer>
 </main>
 </body>
