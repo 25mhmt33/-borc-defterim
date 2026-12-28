@@ -170,7 +170,8 @@ body.light input,body.light textarea,body.light select{background:#fff;color:#26
 <button class="btn-gray back" onclick="showPage('settings')">← Geri</button><h2>Yedekleme</h2>
 <div class="panel">
 <h3>☁️ Google Drive Yedekleme</h3>
-<p class="muted">Google hesabını güvenli giriş ekranından bağla. Yedek alırken kendi yedek şifreni belirlersin. Gmail şifren uygulamaya girilmez. Yedek Drive'a şifrelenerek kaydedilir.</p>
+<p class="muted">Google hesabını güvenli giriş ekranında
+  n bağla. Yedek alırken kendi yedek şifreni belirlersin. Gmail şifren uygulamaya girilmez. Yedek Drive'a şifrelenerek kaydedilir.</p>
 <div id="driveAccountState" class="notice">Google hesabı henüz bağlanmadı.</div>
 <button class="btn-blue" style="width:100%;margin:5px 0" onclick="connectGoogleDrive()">Google hesabını bağla</button>
 <button class="btn-green" style="width:100%;margin:5px 0" onclick="saveToGoogleDrive()">☁️ Şimdi Drive'a yedekle</button>
@@ -263,7 +264,8 @@ function editCustomer(){let c=getCustomer();editingId=c.id;document.getElementBy
 function changeCustomerGroup(v){let c=getCustomer();if(c){c.group=v;saveDB()}}
 function deleteCustomer(){if(!confirm('Bu cariyi ve tüm hareketlerini silmek istiyor musunuz?'))return;db.customers=db.customers.filter(c=>c.id!==currentId);currentId=null;saveDB();showPage('cari')}
 function openPurchase(){document.getElementById('purchaseDate').value=today();document.getElementById('purchaseNote').value='';document.getElementById('items').innerHTML='';addItem();showPage('purchaseForm')}
-function addItem(){let d=document.createElement('div');d.className='itemrow';d.innerHTML='<input class="iname" placeholder="Ürün adı"><input class="iqty" type="number" min="1" value="1"><input class="iprice" type="number" min="0" step=".01" placeholder="Fiyat"><button class="btn-pink" onclick="this.parentElement.remove()">×</button>';document.getElementById('items').appendChild(d)}
+function addItem(){let d=document.createElement('div');d.className='itemrow';d.innerHTML='<input class="iname" placeholder="Ürün adı"><input class="iqty" type="number" min="1" value="1"><input class="iprice" type="number" min="0" step=".01" placeholder="Fiyat"><button class="btn-pink" onclick="this.parentElement.remove
+  ()">×</button>';document.getElementById('items').appendChild(d)}
 function savePurchase(){let items=[];for(let r of document.querySelectorAll('#items .itemrow')){let name=r.querySelector('.iname').value.trim(),qty=+r.querySelector('.iqty').value,price=+r.querySelector('.iprice').value;if(!name||qty<=0||price<0||!Number.isFinite(price)){alert('Ürün, adet ve fiyatı kontrol edin.');return}items.push({name,qty,price})}if(!items.length){alert('En az bir ürün ekleyin.');return}getCustomer().transactions.push({type:'purchase',date:document.getElementById('purchaseDate').value||today(),items,note:document.getElementById('purchaseNote').value.trim()});saveDB();showPage('detail')}
 function openPayment(){document.getElementById('paymentDate').value=today();document.getElementById('paymentAmount').value='';document.getElementById('paymentMethod').value='Nakit';document.getElementById('paymentNote').value='';showPage('paymentForm')}
 function savePayment(){let a=+document.getElementById('paymentAmount').value,t=totals(getCustomer());if(!Number.isFinite(a)||a<=0){alert('Geçerli tutar girin.');return}if(a>t.remaining){alert('Ödeme kalan borçtan fazla olamaz. Kalan: '+money(t.remaining));return}getCustomer().transactions.push({type:'payment',date:document.getElementById('paymentDate').value||today(),amount:a,method:document.getElementById('paymentMethod').value||'Belirtilmedi',note:document.getElementById('paymentNote').value.trim()});saveDB();showPage('detail')}
@@ -287,13 +289,37 @@ function customerStatementRows(c){
 function downloadCustomerExcel(){
   const c=getCustomer();if(!c)return;
   const rows=customerStatementRows(c);
-  const totalsNow=totals(c);
-  rows.push([],['Müşteri',c.name],['Telefon',c.phone||''],['Toplam Borç',totalsNow.given.toFixed(2)],['Toplam Tahsilat',totalsNow.paid.toFixed(2)],['Kalan Bakiye',totalsNow.remaining.toFixed(2)]);
-  const csv='\\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const t=totals(c);
+  const escHtml=v=>String(v??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+  const tableRows=rows.slice(1).map((r,idx)=>`<tr class="${idx%2?'alt':''}">${r.map((v,i)=>{
+    const numeric=[4,5,6].includes(i)&&v!=='';
+    return `<td class="${numeric?'num':''}">${numeric?Number(v).toFixed(2).replace('.',','):escHtml(v)}</td>`;
+  }).join('')}</tr>`).join('');
+  const html=`<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>
+  body{font-family:Calibri,Arial,sans-serif;color:#202b36}
+  h1{color:#173b5c;font-size:20pt;margin-bottom:4px}
+  .meta{color:#526477;margin:3px 0}
+  table{border-collapse:collapse;width:100%;font-size:11pt;margin-top:16px}
+  th{background:#173b5c;color:#fff;font-weight:bold;padding:9px;border:1px solid #b9c8d5;text-align:left}
+  td{padding:7px;border:1px solid #d5dee6;vertical-align:top}
+  tr.alt td{background:#f1f5f8}
+  .num{text-align:right;mso-number-format:"\\#\\,##0.00"}
+  .summary{margin-top:18px;width:65%}.summary td:first-child{font-weight:bold;background:#eaf0f5}
+  </style></head><body>
+  <h1>BORÇ DEFTERİM</h1>
+  <div class="meta"><b>Müşteri:</b> ${escHtml(c.name)}</div>
+  <div class="meta"><b>Telefon:</b> ${escHtml(c.phone||'Belirtilmedi')}</div>
+  <div class="meta"><b>Rapor tarihi:</b> ${escHtml(today())}</div>
+  <table><thead><tr>${rows[0].map(h=>`<th>${escHtml(h)}</th>`).join('')}</tr></thead><tbody>${tableRows||'<tr><td colspan="7">Henüz hareket yok.</td></tr>'}</tbody></table>
+  <table class="summary">
+  <tr><td>Toplam Borç</td><td class="num">${t.given.toFixed(2).replace('.',',')} TL</td></tr>
+  <tr><td>Toplam Tahsilat</td><td class="num">${t.paid.toFixed(2).replace('.',',')} TL</td></tr>
+  <tr><td>Kalan Bakiye</td><td class="num">${t.remaining.toFixed(2).replace('.',',')} TL</td></tr>
+  </table></body></html>`;
+  const blob=new Blob(['\ufeff',html],{type:'application/vnd.ms-excel;charset=utf-8;'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='borc-defterim-'+(c.name||'musteri').replace(/[^a-z0-9ığüşöçİĞÜŞÖÇ-]+/gi,'-')+'.csv';
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  a.href=url;a.download='borc-defterim-'+(c.name||'musteri').replace(/[^a-z0-9ığüşöçİĞÜŞÖÇ-]+/gi,'-')+'.xls';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 function downloadCustomerPDF(){
   const c=getCustomer();if(!c)return;
@@ -420,4 +446,3 @@ try{localStorage.removeItem('borc_pin');refreshAll()}catch(e){console.error('Ekr
 </script>
 </body>
 </html>
-
