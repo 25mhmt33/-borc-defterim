@@ -195,6 +195,7 @@ body.light input,body.light textarea,body.light select{background:#fff;color:#26
 </div>
 <div class="row" style="margin-top:12px"><button class="btn-blue" onclick="openPurchase()">＋ Borç Ekle</button><button class="btn-green" onclick="openPayment()">₺ Ödeme Al</button></div>
 <button class="btn-blue" style="width:100%;margin-top:9px" onclick="sendWhatsApp()">📲 WhatsApp Yolla</button>
+<div class="row" style="margin-top:8px"><button class="btn-gray" onclick="downloadCustomerExcel()">📊 Excel İndir</button><button class="btn-gray" onclick="downloadCustomerPDF()">📄 PDF İndir</button></div>
 <div class="row" style="margin-top:8px"><button class="btn-gray" onclick="editCustomer()">Düzenle</button><button class="btn-gray" onclick="deleteCustomer()">Cari Sil</button></div>
 <label style="display:block;margin-top:12px">Grup</label><select id="detailGroup" onchange="changeCustomerGroup(this.value)"><option value="">Grup seçilmedi</option></select>
 </div>
@@ -208,6 +209,7 @@ body.light input,body.light textarea,body.light select{background:#fff;color:#26
 <section id="paymentForm" class="page">
 <button class="btn-gray back" onclick="showPage('detail')">← Geri</button><div class="panel"><h2>Ödeme Al</h2>
 <label>Tarih</label><input id="paymentDate" type="date"><label>Tutar (TL)</label><input id="paymentAmount" type="number" min=".01" step=".01" placeholder="Ödeme tutarı">
+<label>Ödeme Türü</label><select id="paymentMethod"><option value="Nakit">Nakit</option><option value="Havale / EFT">Havale / EFT</option><option value="Kredi Kartı">Kredi Kartı</option><option value="Diğer">Diğer</option></select>
 <label>Not</label><textarea id="paymentNote" rows="2"></textarea><button class="btn-green" style="width:100%" onclick="savePayment()">Ödemeyi Kaydet</button></div>
 </section>
 <section id="quickMove" class="page">
@@ -256,17 +258,68 @@ function newCustomer(){editingId=null;document.getElementById('customerFormTitle
 function saveCustomer(){let n=document.getElementById('customerName').value.trim();if(!n){alert('Müşteri adı girin.');return}let phone=document.getElementById('customerPhone').value.trim(),group=document.getElementById('customerGroup').value;if(editingId){let c=getCustomer();c.name=n;c.phone=phone;c.group=group;showPage('detail')}else{db.customers.push({id:String(Date.now()),name:n,phone,group,transactions:[]});showPage('cari')}saveDB()}
 function getCustomer(){return db.customers.find(c=>c.id===currentId)}
 function openDetail(id){currentId=id;showPage('detail')}
-function renderDetail(){let c=getCustomer();if(!c)return;let t=totals(c);document.getElementById('detailName').textContent=c.name;document.getElementById('detailPhone').textContent=c.phone||'Telefon yok';document.getElementById('dGiven').textContent=money(t.given);document.getElementById('dPaid').textContent=money(t.paid);document.getElementById('dRemain').textContent=money(t.remaining);populateSelects();let a=[...(c.transactions||[])].sort((x,y)=>(y.date||'').localeCompare(x.date||''));document.getElementById('history').innerHTML=a.map(x=>x.type==='purchase'?`<div class="entry"><div class="entryhead"><b>Alışveriş</b><b class="pink">${money(itemTotal(x))}</b></div><p>${esc(x.date)}${x.note?' · '+esc(x.note):''}</p>${(x.items||[]).map(i=>`<p>${esc(i.name)} · ${i.qty} × ${money(i.price)} = ${money(i.qty*i.price)}</p>`).join('')}</div>`:`<div class="entry"><div class="entryhead"><b>Ödeme</b><b class="green">-${money(x.amount)}</b></div><p>${esc(x.date)} ${esc(x.note||'')}</p></div>`).join('')||'<p class="muted">Henüz hareket yok.</p>'}
-function editCustomer(){let c=getCustomer();editingId=c.id;document.getElementById('customerFormTitle').textContent='Cari Düzenle';document.getElementById('customerName').value=c.name;document.getElementById('customerPhone').value=c.phone||'';populateSelects();document.getElementById('customerGroup').value=c.group||'';showPage('customerForm')}
+function renderDetail(){let c=getCustomer();if(!c)return;let t=totals(c);document.getElementById('detailName').textContent=c.name;document.getElementById('detailPhone').textContent=c.phone||'Telefon yok';document.getElementById('dGiven').textContent=money(t.given);document.getElementById('dPaid').textContent=money(t.paid);document.getElementById('dRemain').textContent=money(t.remaining);populateSelects();let a=[...(c.transactions||[])].sort((x,y)=>(y.date||'').localeCompare(x.date||''));document.getElementById('history').innerHTML=a.map(x=>x.type==='purchase'?`<div class="entry"><div class="entryhead"><b>Alışveriş</b><b class="pink">${money(itemTotal(x))}</b></div><p>${esc(x.date)}${x.note?' · '+esc(x.note):''}</p>${(x.items||[]).map(i=>`<p>${esc(i.name)} · ${i.qty} × ${money(i.price)} = ${money(i.qty*i.price)}</p>`).join('')}</div>`:`<div class="entry"><div class="entryhead"><b>Ödeme</b><b class="green">-${money(x.amount)}</b></div><p>${esc(x.date)} · Ödeme türü: ${esc(x.method||'Belirtilmedi')}${x.note?' · '+esc(x.note):''}</p></div>`).join('')||'<p class="muted">Henüz hareket yok.</p>'}
+function editCustomer(){let c=getCustomer();editingId=c.id;document.getElementById('customerFormTitle').textContent='Cari Düzenle
+  ';document.getElementById('customerName').value=c.name;document.getElementById('customerPhone').value=c.phone||'';populateSelects();document.getElementById('customerGroup').value=c.group||'';showPage('customerForm')}
 function changeCustomerGroup(v){let c=getCustomer();if(c){c.group=v;saveDB()}}
 function deleteCustomer(){if(!confirm('Bu cariyi ve tüm hareketlerini silmek istiyor musunuz?'))return;db.customers=db.customers.filter(c=>c.id!==currentId);currentId=null;saveDB();showPage('cari')}
 function openPurchase(){document.getElementById('purchaseDate').value=today();document.getElementById('purchaseNote').value='';document.getElementById('items').innerHTML='';addItem();showPage('purchaseForm')}
 function addItem(){let d=document.createElement('div');d.className='itemrow';d.innerHTML='<input class="iname" placeholder="Ürün adı"><input class="iqty" type="number" min="1" value="1"><input class="iprice" type="number" min="0" step=".01" placeholder="Fiyat"><button class="btn-pink" onclick="this.parentElement.remove()">×</button>';document.getElementById('items').appendChild(d)}
 function savePurchase(){let items=[];for(let r of document.querySelectorAll('#items .itemrow')){let name=r.querySelector('.iname').value.trim(),qty=+r.querySelector('.iqty').value,price=+r.querySelector('.iprice').value;if(!name||qty<=0||price<0||!Number.isFinite(price)){alert('Ürün, adet ve fiyatı kontrol edin.');return}items.push({name,qty,price})}if(!items.length){alert('En az bir ürün ekleyin.');return}getCustomer().transactions.push({type:'purchase',date:document.getElementById('purchaseDate').value||today(),items,note:document.getElementById('purchaseNote').value.trim()});saveDB();showPage('detail')}
-function openPayment(){document.getElementById('paymentDate').value=today();document.getElementById('paymentAmount').value='';document.getElementById('paymentNote').value='';showPage('paymentForm')}
-function savePayment(){let a=+document.getElementById('paymentAmount').value,t=totals(getCustomer());if(!Number.isFinite(a)||a<=0){alert('Geçerli tutar girin.');return}if(a>t.remaining){alert('Ödeme kalan borçtan fazla olamaz. Kalan: '+money(t.remaining));return}getCustomer().transactions.push({type:'payment',date:document.getElementById('paymentDate').value||today(),amount:a,note:document.getElementById('paymentNote').value.trim()});saveDB();showPage('detail')}
+function openPayment(){document.getElementById('paymentDate').value=today();document.getElementById('paymentAmount').value='';document.getElementById('paymentMethod').value='Nakit';document.getElementById('paymentNote').value='';showPage('paymentForm')}
+function savePayment(){let a=+document.getElementById('paymentAmount').value,t=totals(getCustomer());if(!Number.isFinite(a)||a<=0){alert('Geçerli tutar girin.');return}if(a>t.remaining){alert('Ödeme kalan borçtan fazla olamaz. Kalan: '+money(t.remaining));return}getCustomer().transactions.push({type:'payment',date:document.getElementById('paymentDate').value||today(),amount:a,method:document.getElementById('paymentMethod').value||'Belirtilmedi',note:document.getElementById('paymentNote').value.trim()});saveDB();showPage('detail')}
 function normalizePhone(p){let n=String(p||'').replace(/\D/g,'');if(n.startsWith('0'))n=n.slice(1);if(n.length===10&&n.startsWith('5'))n='90'+n;return n}
-function sendWhatsApp(){let c=getCustomer(),t=totals(c),phone=normalizePhone(c.phone);if(!phone){alert('Önce müşterinin telefonunu ekleyin.');return}let lines=['BORÇ HESAP DÖKÜMÜ','Müşteri: '+c.name,''];[...(c.transactions||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{if(x.type==='purchase'){lines.push('Tarih: '+x.date);(x.items||[]).forEach(i=>lines.push(i.name+' | '+i.qty+' adet x '+money(i.price)+' = '+money(i.qty*i.price)));lines.push('Alışveriş toplamı: '+money(itemTotal(x)));if(x.note)lines.push('Not: '+x.note);lines.push('')}else lines.push('Ödeme ('+x.date+'): '+money(x.amount))});lines.push('----------------','Toplam borç: '+money(t.given),'Toplam ödenen: '+money(t.paid),'KALAN: '+money(t.remaining));window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(lines.join('\n')),'_blank')}
+function sendWhatsApp(){let c=getCustomer(),t=totals(c),phone=normalizePhone(c.phone);if(!phone){alert('Önce müşterinin telefonunu ekleyin.');return}let lines=['BORÇ HESAP DÖKÜMÜ','Müşteri: '+c.name,''];[...(c.transactions||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{if(x.type==='purchase'){lines.push('Tarih: '+x.date);(x.items||[]).forEach(i=>lines.push(i.name+' | '+i.qty+' adet x '+money(i.price)+' = '+money(i.qty*i.price)));lines.push('Alışveriş toplamı: '+money(itemTotal(x)));if(x.note)lines.push('Not: '+x.note);lines.push('')}else lines.push('Ödeme ('+x.date+'): '+money(x.amount)+' · '+(x.method||'Ödeme türü belirtilmedi'))});lines.push('----------------','Toplam borç: '+money(t.given),'Toplam ödenen: '+money(t.paid),'KALAN: '+money(t.remaining));window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(lines.join('\n')),'_blank')}
+function customerStatementRows(c){
+  const rows=[['Tarih','İşlem','Açıklama','Ödeme Türü','Borç (TL)','Ödeme (TL)','Bakiye (TL)']];
+  let balance=0;
+  [...(c.transactions||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{
+    if(x.type==='purchase'){
+      const total=itemTotal(x); balance+=total;
+      const desc=(x.items||[]).map(i=>`${i.name} (${i.qty} x ${money(i.price)})`).join('; ')+(x.note?` | ${x.note}`:'');
+      rows.push([x.date||'', 'Borç / Alışveriş', desc, '', total.toFixed(2), '', balance.toFixed(2)]);
+    }else{
+      balance-=Number(x.amount)||0;
+      rows.push([x.date||'', 'Tahsilat', x.note||'', x.method||'Belirtilmedi', '', (Number(x.amount)||0).toFixed(2), balance.toFixed(2)]);
+    }
+  });
+  return rows;
+}
+function downloadCustomerExcel(){
+  const c=getCustomer();if(!c)return;
+  const rows=customerStatementRows(c);
+  const totalsNow=totals(c);
+  rows.push([],['Müşteri',c.name],['Telefon',c.phone||''],['Toplam Borç',totalsNow.given.toFixed(2)],['Toplam Tahsilat',totalsNow.paid.toFixed(2)],['Kalan Bakiye',totalsNow.remaining.toFixed(2)]);
+  const csv='\\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='borc-defterim-'+(c.name||'musteri').replace(/[^a-z0-9ığüşöçİĞÜŞÖÇ-]+/gi,'-')+'.csv';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function downloadCustomerPDF(){
+  const c=getCustomer();if(!c)return;
+  const t=totals(c),rows=customerStatementRows(c).slice(1);
+  const safe=v=>String(v??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+  const body=rows.map(r=>`<tr>${r.map((v,i)=>`<td>${safe(i===4||i===5||i===6? (v===''?'':money(Number(v))):v)}</td>`).join('')}</tr>`).join('');
+  const w=window.open('','_blank');if(!w){alert('PDF oluşturmak için açılır pencereye izin verin.');return}
+  w.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${safe(c.name)} - Hesap Ekstresi</title><style>
+  *{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#17212b;margin:28px;background:#fff}
+  h1{margin:0 0 6px;color:#173b5c;font-size:23px}.sub{color:#637384;margin-bottom:22px}
+  .info{display:flex;gap:24px;padding:13px;background:#f1f6fa;border:1px solid #d8e2eb;border-radius:8px;margin-bottom:18px}
+  .cards{display:flex;gap:10px;margin:16px 0}.card{flex:1;padding:12px;border:1px solid #d8e2eb;border-radius:8px;background:#f8fbfd}
+  .card b{display:block;margin-top:6px;font-size:17px}.debt{color:#c0395b}.paid{color:#168454}.remain{color:#175c91}
+  table{width:100%;border-collapse:collapse;font-size:11px}th{background:#e8f0f6;color:#173b5c;text-align:left}
+  th,td{padding:9px 7px;border:1px solid #d8e2eb;vertical-align:top;overflow-wrap:anywhere}
+  tr:nth-child(even){background:#f8fafc}.foot{margin-top:18px;text-align:right;color:#687887;font-size:10px}
+  @media print{body{margin:12mm}.no-print{display:none}}
+  </style></head><body><h1>Borç Defterim</h1><div class="sub">Müşteri hesap ekstresi</div>
+  <div class="info"><div><b>Müşteri:</b> ${safe(c.name)}</div><div><b>Telefon:</b> ${safe(c.phone||'Belirtilmedi')}</div><div><b>Tarih:</b> ${safe(today())}</div></div>
+  <div class="cards"><div class="card">Toplam Borç<b class="debt">${safe(money(t.given))}</b></div><div class="card">Toplam Tahsilat<b class="paid">${safe(money(t.paid))}</b></div><div class="card">Kalan Bakiye<b class="remain">${safe(money(t.remaining))}</b></div></div>
+  <table><thead><tr><th>Tarih</th><th>İşlem</th><th>Açıklama</th><th>Ödeme Türü</th><th>Borç</th><th>Ödeme</th><th>Bakiye</th></tr></thead><tbody>${body||'<tr><td colspan="7">Henüz hareket yok.</td></tr>'}</tbody></table>
+  <div class="foot">Borç Defterim tarafından oluşturulmuştur.</div><div class="no-print" style="margin-top:20px"><button onclick="window.print()">PDF olarak kaydet / Yazdır</button></div>
+  <script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);
+  w.document.close();
+}
 function support(){window.open('https://wa.me/905374218552?text='+encodeURIComponent('Merhaba, Borç Defterim uygulaması için destek almak istiyorum.'),'_blank')}
 function openTransaction(){if(!db.customers.length){alert('Önce müşteri ekleyin.');return}showPage('quickMove')}
 function quickPurchase(){currentId=document.getElementById('moveCustomer').value;openPurchase()}
