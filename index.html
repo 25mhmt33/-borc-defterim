@@ -100,6 +100,11 @@ body.light input,body.light textarea,body.light select{background:#fff;color:#26
 .reminder-due{color:#ffb86b;font-weight:bold}.trash-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #263852}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
 <header><h1 id="topTitle">Borç Defterim</h1><button onclick="showPage('settings')" aria-label="Ayarlar">⚙</button></header>
@@ -453,6 +458,14 @@ if(localStorage.getItem('borc_theme')==='light')document.body.classList.add('lig
 setTimeout(()=>checkReminders(false),700);
 // Oturum açma veya harici sunucu bağlantısı gerekmez.
 try{localStorage.removeItem('borc_pin');refreshAll()}catch(e){console.error('Ekran yükleme hatası:',e);alert('Ekran yüklenirken hata oluştu: '+(e.message||e))}
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Service Worker kaydı yapılamadı:', error));
+  });
+}
 </script>
 </body>
 </html>
